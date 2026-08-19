@@ -9,13 +9,14 @@ import { ContactForm } from "@/components/ContactForm";
 import { Reveal } from "@/components/Reveal";
 import { SocialIcons } from "@/components/SocialIcons";
 import { Aurora } from "@/components/Aurora";
+import { FeaturedAwardsGrid } from "@/components/Awards";
 import { getPosts } from "@/lib/posts";
 import {
   stats,
   services,
   industries,
   stack,
-  awards,
+  featuredAwards,
   quotes,
   faqs,
   heroRecognition,
@@ -429,6 +430,28 @@ export default function Home() {
         </div>
       </header>
 
+      {/* ===== AWARDS ===== */}
+      <section id="awards" className="dd-section dd-gap">
+        <div style={{ marginBottom: 44 }}>
+          <div style={{ marginBottom: 18 }}>
+            <Eyebrow>Awards &amp; recognition</Eyebrow>
+          </div>
+          <h2
+            style={{
+              fontSize: "clamp(32px,4vw,52px)",
+              fontWeight: 700,
+              letterSpacing: "-0.03em",
+              lineHeight: 1.05,
+              margin: 0,
+              maxWidth: "22ch",
+            }}
+          >
+            Toni ships — and wins
+          </h2>
+        </div>
+        <FeaturedAwardsGrid awards={featuredAwards} />
+      </section>
+
       {/* ===== SERVICES ===== */}
       <section id="services" className="dd-section dd-gap">
         <div
@@ -765,79 +788,6 @@ export default function Home() {
                 </span>
               </figcaption>
             </figure>
-            </Reveal>
-          ))}
-        </div>
-
-        <div style={{ margin: "52px 0 22px" }}>
-          <Eyebrow>Awards &amp; recognition</Eyebrow>
-        </div>
-        <div className="dd-grid-awards">
-          {awards.map((aw, i) => (
-            <Reveal key={aw.title} delay={i * 90}>
-            <div
-              style={{
-                background:
-                  "linear-gradient(180deg, #242120 0%, #131110 60%, #080706 100%)",
-                color: "#F2F1EE",
-                borderRadius: 22,
-                padding: 30,
-                display: "flex",
-                flexDirection: "column",
-                gap: 14,
-                position: "relative",
-                overflow: "hidden",
-                boxShadow:
-                  "inset 0 1px 0 rgba(255,255,255,0.13), inset 0 -1px 1px rgba(0,0,0,0.6), 0 14px 30px -16px rgba(14,14,14,0.45)",
-              }}
-            >
-              <Aurora variant="dark" seed={i + 1} />
-              <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 10 }}>
-                <span
-                  style={{
-                    flex: "none",
-                    width: 38,
-                    height: 38,
-                    borderRadius: 10,
-                    background: "rgba(255,255,255,0.07)",
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "var(--accent-2)",
-                    fontSize: 17,
-                  }}
-                >
-                  ★
-                </span>
-                <span
-                  style={{
-                    fontFamily: mono,
-                    fontSize: 12,
-                    letterSpacing: "1px",
-                    textTransform: "uppercase",
-                    color: "var(--accent-2)",
-                  }}
-                >
-                  {aw.place}
-                </span>
-              </div>
-              <h3
-                style={{
-                  position: "relative",
-                  fontSize: 19,
-                  fontWeight: 700,
-                  letterSpacing: "-0.01em",
-                  lineHeight: 1.25,
-                  margin: "6px 0 0",
-                }}
-              >
-                {aw.title}
-              </h3>
-              <p style={{ position: "relative", color: "#A29D95", fontSize: 14, lineHeight: 1.5, margin: 0 }}>
-                {aw.meta}
-              </p>
-            </div>
             </Reveal>
           ))}
         </div>

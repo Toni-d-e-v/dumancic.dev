@@ -3,7 +3,8 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { ExperienceTimeline } from "@/components/ExperienceTimeline";
-import { about, person, stack, contactEmail } from "@/content/site";
+import { AwardsGrid } from "@/components/Awards";
+import { about, person, stack, contactEmail, awards } from "@/content/site";
 import { getWorkCount } from "@/lib/posts";
 
 const mono = "var(--font-mono), monospace";
@@ -136,36 +137,13 @@ export default function AboutPage() {
         </section>
 
         {/* Recognition */}
-        <section style={{ marginTop: 64 }}>
+        <section id="awards" style={{ marginTop: 64 }}>
           <Reveal>
             <div style={{ marginBottom: 28 }}>
               <Eyebrow>Awards &amp; recognition</Eyebrow>
             </div>
           </Reveal>
-          <div className="dd-about-awards">
-            {about.recognition.map((r, i) => (
-              <Reveal key={r} delay={i * 80}>
-                <div
-                  style={{
-                    height: "100%",
-                    background:
-                      "linear-gradient(180deg, #242120 0%, #131110 60%, #080706 100%)",
-                    color: "#F2F1EE",
-                    borderRadius: 18,
-                    padding: "20px 22px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 14,
-                    boxShadow:
-                      "inset 0 1px 0 rgba(255,255,255,0.13), inset 0 -1px 1px rgba(0,0,0,0.6), 0 14px 30px -16px rgba(14,14,14,0.45)",
-                  }}
-                >
-                  <span style={{ flex: "none", color: "var(--accent-2)", fontSize: 18 }}>★</span>
-                  <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.4 }}>{r}</span>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <AwardsGrid awards={awards} />
         </section>
 
         {/* Skills */}

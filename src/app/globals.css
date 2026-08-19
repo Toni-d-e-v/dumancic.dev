@@ -489,22 +489,6 @@ video {
     grid-template-columns: 1fr 1fr;
   }
 }
-/* awards: flex so the last odd item centers instead of stretching full width */
-.dd-about-awards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-.dd-about-awards > * {
-  flex: 0 1 calc(50% - 7px);
-}
-@media (max-width: 560px) {
-  .dd-about-awards > * {
-    flex-basis: 100%;
-  }
-}
-
 /* ============ /ABOUT EXPERIENCE TIMELINE ============ */
 .dd-timeline {
   position: relative;
@@ -698,6 +682,45 @@ video {
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 20px;
   }
+}
+.dd-grid-awards-featured {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 680px) {
+  .dd-grid-awards-featured {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
+}
+/* org logo on a featured award card (dark bg) */
+.dd-award-logo {
+  height: 30px;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+}
+/* dark/colored-source logos: force solid white so they read on the dark card */
+.dd-award-logo--invert {
+  filter: brightness(0) invert(1);
+}
+/* whole-card hover lift for single-achievement featured cards (the entire card is a link) */
+.dd-award-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.dd-award-card:hover {
+  transform: translateY(-3px);
+}
+/* per-entry hover for multi-achievement featured cards (each row links out on its own) */
+.dd-award-entry-link {
+  margin: -8px -10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  transition: background 0.15s ease;
+}
+.dd-award-entry-link:hover {
+  background: rgba(255, 255, 255, 0.06);
 }
 .dd-grid-posts {
   display: grid;

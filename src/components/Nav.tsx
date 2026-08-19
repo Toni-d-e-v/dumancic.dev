@@ -58,6 +58,9 @@ export function Nav({ workCount = 0 }: { workCount?: number }) {
           className="dd-nav-links"
           style={{ alignItems: "center", justifyContent: "center", gap: 28, flex: "0 0 auto" }}
         >
+          <Link href="/#awards" style={linkStyle} className="dd-link-hover-light">
+            Awards
+          </Link>
           <Link href="/#services" style={linkStyle} className="dd-link-hover-light">
             Services
           </Link>

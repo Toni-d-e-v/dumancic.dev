@@ -5,6 +5,7 @@ import Link from "next/link";
 import { calendarLink } from "@/content/site";
 
 const links = [
+  { href: "/#awards", label: "Awards" },
   { href: "/#services", label: "Services" },
   { href: "/work", label: "Work" },
   { href: "/about", label: "About" },

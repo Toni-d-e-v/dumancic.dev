@@ -16,9 +16,9 @@ export const social = {
 };
 
 export const stats = [
-  { num: "8", label: "Awards & hackathon wins" },
+  { num: "11", label: "Awards & hackathon wins" },
   { num: "10+", label: "Products shipped" },
-  { num: "3+", label: "Years building" },
+  { num: "5+", label: "Years building" },
   { num: "2", label: "Startups founded" },
 ];
 
@@ -79,21 +79,135 @@ export const stack = [
   "AWS",
 ];
 
-export const awards = [
+export type Award = {
+  place: string;
+  title: string;
+  meta: string;
+  slug?: string;
+  description?: string;
+};
+
+/** One placement/win within a FeaturedAward — a featured card can bundle several. */
+export type FeaturedAwardEntry = {
+  place: string;
+  meta: string;
+  slug?: string;
+};
+
+/**
+ * The 4 headline boxes on the homepage. Each is its own org-specific card —
+ * logo up top, one or more placements bundled underneath.
+ */
+export type FeaturedAward = {
+  org: string;
+  logo?: string;
+  /** force a dark/colored source logo to solid white so it reads on the dark card */
+  logoInvert?: boolean;
+  entries: FeaturedAwardEntry[];
+  description?: string;
+};
+
+export const featuredAwards: FeaturedAward[] = [
   {
-    place: "3rd place",
-    title: "Superteam Balkan Startup Village",
-    meta: "Demo Day · Split 2025",
+    org: "Superteam Balkan",
+    logo: "/images/logos/superteam.svg",
+    entries: [
+      { place: "3rd Place", meta: "Startup Village · Split 2025 · SolarSurge", slug: "solarsurge" },
+      { place: "Judge's Honorable Mention", meta: "Demo Day · Belgrade 2026 · RENTL", slug: "rentl" },
+    ],
+    description:
+      "Superteam Balkan's Demo Day draws builders, investors and judges from across the world — recognition here carries real international weight.",
   },
   {
-    place: "Most Innovative",
+    org: "MoneyMotion Conference",
+    logo: "/images/logos/momo.gif",
+    entries: [{ place: "Top 20 Selected Projects", meta: "CertHub · ChainVerify", slug: "chainverify" }],
+    description:
+      "ChainVerify — our blockchain-based document verification platform under the CertHub brand — was selected into MoneyMotion's Top 20 from a national pool of startups.",
+  },
+  {
+    org: "British Council — AI Mostar",
+    logo: "/images/logos/british-council.svg",
+    logoInvert: true,
+    entries: [{ place: "Most Innovative Project", meta: "AI Mostar Conference", slug: "aimostar" }],
+    description:
+      "Recognized as the Most Innovative Project at AI Mostar, the youth-driven AI conference I co-organized and spoke at in Mostar.",
+  },
+  {
+    org: "Sveučilište u Mostaru",
+    logo: "/images/logos/sumit.png",
+    entries: [
+      { place: "2nd Place", meta: "SUM Hackathon 2024 · ChainVerify", slug: "chainverify" },
+      { place: "2nd Place", meta: "SUM Hackathon 2025 · 3D drone scan of Stari Most" },
+      { place: "3rd Place", meta: "SUM Hackathon 2026 · Autonomous tree-planting drone" },
+    ],
+  },
+];
+
+/** Full record — every award, in order. Used on the About page. */
+export const awards: Award[] = [
+  {
+    place: "3rd Place",
+    title: "Superteam Balkan Startup Village",
+    meta: "Split 2025 · SolarSurge",
+    slug: "solarsurge",
+  },
+  {
+    place: "Judge's Honorable Mention",
+    title: "Superteam Balkan Demo Day",
+    meta: "Belgrade 2026 · RENTL",
+    slug: "rentl",
+  },
+  {
+    place: "Most Innovative Project",
     title: "British Council — AI Mostar",
     meta: "AI Mostar Conference",
+    slug: "aimostar",
+  },
+  {
+    place: "Top 20 Selected Projects",
+    title: "MoneyMotion Conference",
+    meta: "CertHub · ChainVerify",
+    slug: "chainverify",
   },
   {
     place: "Gold Medal",
     title: "ARCA Exhibition of Inventions",
-    meta: "Zagreb · 2023 & 2024",
+    meta: "Zagreb 2024 · ChainVerify",
+    slug: "chainverify",
+  },
+  {
+    place: "Gold Medal",
+    title: "ARCA Exhibition of Inventions",
+    meta: "Zagreb 2023 · Restoritam",
+  },
+  {
+    place: "Gold Medal",
+    title: "I3G Innovation Fair",
+    meta: "2025 · ChainVerify",
+    slug: "chainverify",
+  },
+  {
+    place: "2nd Place",
+    title: "SUM Hackathon",
+    meta: "2024 · ChainVerify",
+    slug: "chainverify",
+  },
+  {
+    place: "2nd Place",
+    title: "SUM Hackathon",
+    meta: "2025 · 3D drone scan of Stari Most",
+  },
+  {
+    place: "3rd Place",
+    title: "SUM Hackathon",
+    meta: "2026 · Autonomous tree-planting drone",
+  },
+  {
+    place: "1st Place",
+    title: "Idena COREA Hackathon",
+    meta: "Phaos Wallet · 2022",
+    slug: "phaos",
   },
 ];
 
@@ -157,6 +271,7 @@ export const footerCols = [
     title: "Studio",
     links: [
       { t: "Home", h: "/#top" },
+      { t: "Awards", h: "/#awards" },
       { t: "Services", h: "/#services" },
       { t: "Work", h: "/work" },
       { t: "About", h: "/about" },
@@ -249,15 +364,6 @@ export const about = {
         "Collaborate with developers to optimize backend performance and streamline workflows.",
       ],
     },
-  ],
-  recognition: [
-    "Superteam Balkan Demo Day — Judge’s Honorable Mention (Belgrade 2026)",
-    "Superteam Balkan Startup Village — 3rd Place (Split 2025)",
-    "MoneyMotion Conference — Top 20 Selected Projects (CertHub)",
-    "British Council — Most Innovative Project (AI Mostar)",
-    "ARCA International Exhibition of Inventions — Gold Medalist (2023 & 2024)",
-    "I3G Innovation Fair — Gold Medal (Ivanić Grad 2024)",
-    "SUM Hackathon — 2nd Place (2024 & 2025)",
   ],
   skills: [
     {

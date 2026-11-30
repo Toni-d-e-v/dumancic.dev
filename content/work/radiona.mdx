@@ -1,0 +1,51 @@
+---
+title: "radiona – Open-Source Workspace for Agencies"
+publishedAt: "2026-11-30"
+summary: "A self-hosted workspace where an agency runs its client work end to end: documents the team writes together in real time, tasks, time tracking, invoices, and a client portal that shows each client only what they should see. Free and open source under AGPL-3.0, one docker compose up to run."
+tag: "Open Source"
+images:
+  - "/images/projects/radiona/cover.png"
+  - "/images/projects/radiona/features.png"
+team:
+  - name: "Toni Dumancic"
+    role: "Founder & Full-Stack Developer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+link: "https://radiona.dumancic.dev"
+---
+
+## Overview
+
+Agencies usually spread one client across five tools: a wiki for briefs, a task board, a time tracker, an invoicing app and a shared drive. Clients get a mix of emailed PDFs and links they shouldn't have. **radiona** (Croatian for *workshop*) puts the whole job in one project, from brief to invoice, and runs on the agency's own server.
+
+It is free for every agency, with no seats, plans or trials, and the source is open under **AGPL-3.0**.
+
+## What it does
+
+- **Live documents**: everyone's cursor in the same page, nested pages arranged like a file manager, Markdown paste and import from Notion or any editor, export back to `.md`, code blocks with highlighting
+- **A client portal that can't leak**: every document, task and file sits on a four-step ladder (private, internal, client, public), enforced on the server for every read, including the live-editing server
+- **Tasks** as boards or lists per project, one *My work* view across all of them, and tasks shared with the client when an approval is needed
+- **Time to invoice**: a timer or typed hours, rates per project, and invoices that fill themselves from a client's tracked time, with tax, payment terms and a branded PDF
+- **@mentions, search, comments with images, templates** and five built-in starter templates (website, brand identity, campaign, retainer, onboarding)
+- **Your brand and your data**: your logo, color and domain on public pages; your PostgreSQL, your disk or S3 bucket, your SMTP
+
+## How it's built
+
+The rule that shaped everything: **security is server-side**. One `canAccess` function decides every read and write, shared between the web app and the collaboration server, and a matrix of tests covers each role, resource and action. A client asking for an internal page by URL gets the same answer as for a page that doesn't exist.
+
+Real-time editing runs on Yjs through a Hocuspocus server that re-checks access on every connection and keeps checking while it's open. Every save stores both the CRDT state and a rendered snapshot, so public pages and search never touch the live room.
+
+## Tech Stack
+
+- **Next.js** (App Router, server actions) + **TypeScript**, strict
+- **BlockNote** on **Yjs** with a **Hocuspocus** collaboration server
+- **PostgreSQL 16** with **Drizzle ORM**, full-text search
+- **Auth.js**, **zod** validation shared between client and server
+- **Vitest** and **Playwright** for the permission matrix and end-to-end flows
+- **Docker Compose** for self-hosting, local disk or S3/MinIO storage
+
+---
+
+There is a public demo with a sample agency that resets every night: sign in with one click as the agency or as its client.
+
+**Live:** [radiona.dumancic.dev](https://radiona.dumancic.dev) · **Demo:** [demo.radiona.dumancic.dev](https://demo.radiona.dumancic.dev)

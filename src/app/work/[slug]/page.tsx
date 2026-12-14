@@ -9,6 +9,32 @@ import { getPosts, getPost, getWorkCount } from "@/lib/posts";
 
 const mono = "var(--font-mono), monospace";
 
+/** Podijeli MDX na sekcije po naslovima "## ", ne gledajući unutar blokova koda. */
+function splitSections(src: string): string[] {
+  const out: string[] = [];
+  let cur: string[] = [];
+  let fence = false;
+  for (const line of src.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    if (!fence && line.startsWith("## ") && cur.join("").trim()) {
+      out.push(cur.join("\n"));
+      cur = [];
+    }
+    cur.push(line);
+  }
+  if (cur.join("").trim()) out.push(cur.join("\n"));
+  return out;
+}
+
+function Shot({ src, alt, wide = true }: { src: string; alt: string; wide?: boolean }) {
+  return (
+    <figure className={wide ? "dd-shot dd-shot-wide" : "dd-shot"}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} loading="lazy" />
+    </figure>
+  );
+}
+
 export function generateStaticParams() {
   return getPosts("work").map((p) => ({ slug: p.slug }));
 }
@@ -52,6 +78,12 @@ export default async function WorkProject({
 
   const { metadata } = post;
   const images = metadata.images ?? [];
+  // Prva slika ide na vrh; ostale redom iza sekcija, osim iza zadnje (Tech Stack,
+  // poveznice). Što ne stane između sekcija, ide u mrežu na kraju.
+  const sections = splitSections(post.content);
+  const slots = Math.max(sections.length - 1, 0);
+  const inline = images.slice(1, 1 + slots);
+  const rest = images.slice(1 + slots);
 
   return (
     <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
@@ -123,51 +155,33 @@ export default async function WorkProject({
 
         {images[0] && (
           <Reveal>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={images[0]}
-              alt={metadata.title}
-              style={{
-                width: "100%",
-                height: "auto",
-                borderRadius: 18,
-                border: "1px solid rgba(14,14,14,0.08)",
-                marginBottom: 40,
-                display: "block",
-              }}
-            />
+            <Shot src={images[0]} alt={metadata.title} />
           </Reveal>
         )}
 
-        <Reveal>
-          <article>
-            <CustomMDX source={post.content} />
-          </article>
-        </Reveal>
+        <article>
+          {sections.map((sec, i) => {
+            const shot = i < sections.length - 1 ? inline[i] : undefined;
+            return (
+              <div key={i}>
+                <Reveal>
+                  <CustomMDX source={sec} />
+                </Reveal>
+                {shot && (
+                  <Reveal>
+                    <Shot src={shot} alt={metadata.title} />
+                  </Reveal>
+                )}
+              </div>
+            );
+          })}
+        </article>
 
-        {images.length > 1 && (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: 16,
-              marginTop: 44,
-            }}
-          >
-            {images.slice(1).map((img, i) => (
+        {rest.length > 0 && (
+          <div className="dd-shot-grid">
+            {rest.map((img, i) => (
               <Reveal key={img} delay={i * 80}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img}
-                  alt={metadata.title}
-                  style={{
-                    width: "100%",
-                    height: "auto",
-                    borderRadius: 16,
-                    border: "1px solid rgba(14,14,14,0.08)",
-                    display: "block",
-                  }}
-                />
+                <Shot src={img} alt={metadata.title} wide={false} />
               </Reveal>
             ))}
           </div>

@@ -1,9 +1,10 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
-import { getPosts } from "@/lib/posts";
+import { getPosts, type Post } from "@/lib/posts";
+import { workSections } from "@/content/site";
+import { WorkBrowser, type WorkGroup, type WorkItem } from "@/components/WorkBrowser";
 
 const mono = "var(--font-mono), monospace";
 
@@ -13,8 +14,51 @@ export const metadata: Metadata = {
   description: "Products and projects designed, built and shipped by Toni Dumančić.",
 };
 
+/** "RENTL – Book ad space…" → ime "RENTL" i podnaslov "Book ad space…". */
+function splitTitle(title: string): { name: string; tagline?: string } {
+  const m = title.match(/^(.+?)\s+[–—-]\s+(.+)$/) ?? title.match(/^([^:]+):\s+(.+)$/);
+  return m ? { name: m[1].trim(), tagline: m[2].trim() } : { name: title };
+}
+
+function toItem(p: Post): WorkItem {
+  const { name, tagline } = splitTitle(p.metadata.title);
+  const year = /^\d{4}/.test(p.metadata.publishedAt ?? "") ? p.metadata.publishedAt.slice(0, 4) : undefined;
+  return {
+    slug: p.slug,
+    name,
+    tagline,
+    summary: p.metadata.summary,
+    image: p.metadata.images?.[0] ?? p.metadata.image,
+    tag: p.metadata.tag,
+    year,
+  };
+}
+
+function groupProjects(projects: Post[]): WorkGroup[] {
+  const bySlug = new Map(projects.map((p) => [p.slug, p]));
+  const used = new Set<string>();
+  const groups: WorkGroup[] = workSections.map((sec) => ({
+    id: sec.id,
+    label: sec.label,
+    title: sec.title,
+    blurb: sec.blurb,
+    layout: sec.layout,
+    featured: sec.featured ?? 0,
+    items: sec.slugs.flatMap((slug) => {
+      const p = bySlug.get(slug);
+      if (!p || used.has(slug)) return [];
+      used.add(slug);
+      return [toItem(p)];
+    }),
+  }));
+  const rest = projects.filter((p) => !used.has(p.slug)).map(toItem);
+  if (rest.length) groups.push({ id: "more", label: "More", title: "More", layout: "bento", featured: 0, items: rest });
+  return groups.filter((g) => g.items.length);
+}
+
 export default function WorkPage() {
   const projects = getPosts("work");
+  const groups = groupProjects(projects);
 
   return (
     <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
@@ -35,7 +79,7 @@ export default function WorkPage() {
               fontWeight: 700,
               letterSpacing: "-0.03em",
               lineHeight: 1.05,
-              margin: "0 0 44px",
+              margin: "0 0 32px",
               maxWidth: "16ch",
             }}
           >
@@ -43,68 +87,7 @@ export default function WorkPage() {
           </h1>
         </Reveal>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-            gap: 20,
-          }}
-        >
-          {projects.map((proj, i) => {
-            const img = proj.metadata.images?.[0];
-            return (
-              <Reveal key={proj.slug} delay={i * 80}>
-              <Link
-                href={`/work/${proj.slug}`}
-                className="dd-card-hover"
-                style={{
-                  background: "#fff",
-                  border: "1px solid rgba(14,14,14,0.07)",
-                  borderRadius: 22,
-                  padding: 16,
-                  textDecoration: "none",
-                  color: "#0E0E0E",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 16,
-                  height: "100%",
-                  boxShadow: "0 8px 24px -12px rgba(14,14,14,0.14)",
-                }}
-              >
-                <div
-                  style={{
-                    borderRadius: 14,
-                    overflow: "hidden",
-                    border: "1px solid rgba(14,14,14,0.06)",
-                    backgroundColor: "#ECEAE5",
-                    aspectRatio: img ? undefined : "16/10",
-                  }}
-                >
-                  {img && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={img}
-                      alt={proj.metadata.title}
-                      style={{ display: "block", width: "100%", height: "auto" }}
-                    />
-                  )}
-                </div>
-                <div style={{ padding: "0 8px 12px" }}>
-                  <h2 style={{ fontSize: 19, fontWeight: 700, letterSpacing: "-0.01em", lineHeight: 1.25, margin: "0 0 10px" }}>
-                    {proj.metadata.title}
-                  </h2>
-                  <p style={{ color: "#605C56", fontSize: 15, lineHeight: 1.55, margin: "0 0 14px" }}>
-                    {proj.metadata.summary}
-                  </p>
-                  <span style={{ color: "var(--accent)", fontWeight: 600, fontSize: 14 }}>
-                    Read case study ↗
-                  </span>
-                </div>
-              </Link>
-              </Reveal>
-            );
-          })}
-        </div>
+        <WorkBrowser groups={groups} />
       </main>
       <Footer />
     </div>

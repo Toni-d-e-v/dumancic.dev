@@ -418,3 +418,57 @@ export const workTags: Record<string, string[]> = {
   letsgoapp: ["Mobile", "AI", "Fitness"],
   solarsurge: ["Web3", "DePIN", "Energy"],
 };
+
+/**
+ * Raspored stranice /work: sekcije redom, a unutar svake projekti redom kako
+ * su navedeni. Projekt koji nije ni u jednoj sekciji ide na kraj, pod "More".
+ * Slug koji (još) ne postoji u content/work se preskače.
+ */
+export type WorkLayout = "showcase" | "bento" | "dense" | "list";
+export type WorkSection = {
+  id: string;
+  /** Naziv na filteru; title je naslov sekcije. */
+  label: string;
+  title: string;
+  blurb?: string;
+  /** showcase: prvi `featured` široko pa bento; bento; dense: gusta mreža; list: redovi. */
+  layout: WorkLayout;
+  featured?: number;
+  slugs: string[];
+};
+
+export const workSections: WorkSection[] = [
+  {
+    id: "products",
+    label: "Products",
+    title: "Products",
+    layout: "showcase",
+    featured: 2,
+    blurb: "Platforms and apps I designed, built and run.",
+    slugs: ["cryptap", "radiona", "vereins-crm", "tapp", "gentlemens", "rentl", "letsgoapp", "solarsurge", "chainverify"],
+  },
+  {
+    id: "open-source",
+    label: "Open source",
+    title: "Open source & research",
+    layout: "bento",
+    blurb: "Protocols, developer tools and studies, with the code public.",
+    slugs: ["leash", "parhelion", "private-ai-benchmark", "sense-mcp", "consensus-playground", "phaos"],
+  },
+  {
+    id: "websites",
+    label: "Websites",
+    title: "Websites",
+    layout: "dense",
+    blurb: "Sites for hotels, parishes, societies, shops and creators.",
+    slugs: ["hotel-mostar", "zupa-polog", "dronmatej", "faust-vrancic", "solie", "aimostar", "letsgo", "vila", "davcast", "cryptoba"],
+  },
+  {
+    id: "client-work",
+    label: "Client work",
+    title: "Client integrations",
+    layout: "list",
+    blurb: "Back-office systems for companies in Germany. Clients are confidential, so names and data are blurred.",
+    slugs: ["shop-erp-middleware", "price-engine", "erp-chat"],
+  },
+];

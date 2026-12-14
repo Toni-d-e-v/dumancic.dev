@@ -1,0 +1,50 @@
+---
+title: "Private AI Server Benchmark – Can One €214/Month GPU Run a Company Assistant?"
+publishedAt: "2026-11-28"
+summary: "An open study: eight open-weight LLMs as tool-calling agents over company data on a single 24 GB RTX PRO 4000 Blackwell. Qwen3.5 at 4B and 9B pass 85.7% of the hard tests, better tool design adds 10–12 points, bigger models don't help, and one GPU sustains 6 agent workflows per second for a 150-person company that needs 0.65."
+tag: "Open Source"
+images:
+  - "/images/projects/private-ai-benchmark/accuracy.webp"
+  - "/images/projects/private-ai-benchmark/costs.webp"
+  - "/images/projects/private-ai-benchmark/throughput.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Author"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+link: "https://github.com/Toni-d-e-v/private-ai-server-benchmark"
+---
+
+## Overview
+
+Companies want an AI assistant that can answer questions over their own customers, invoices, stock and orders, without sending that data to a cloud model. The usual answer is a 96 GB GPU server. The question here: **is one rented €214/month GPU enough for 150 employees?**
+
+To answer it, I measured eight open-weight models as tool-calling agents on a single 24 GB **NVIDIA RTX PRO 4000 Blackwell**, for accuracy, load, latency and cost.
+
+## Results
+
+- **Best models**, hard test with improved tools: **Qwen3.5-9B and Qwen3.5-4B at 85.7%**, Ministral-3-14B at 81.8%
+- **Same model, better tool design**: **+10–12 points**
+- **Bigger models** (14B, 30B MoE): not better
+- **Throughput on one GPU**: 6 agent workflows per second sustained; 150 employees need 0.65
+- **Unauthorised writes**: **0** across all runs
+- **Cost, first year**: €2,777, against €12,987 for a 96 GB GPU server
+
+The finding that matters most for anyone building this: **tool design moved accuracy more than model size did**. The same models got 10–12 points better when the tools they call were redesigned, and the 14B and 30B models did not beat the 4B and 9B ones.
+
+## How it was measured
+
+- A deterministic synthetic business backend with **11 MCP-style tools** and a write-safety model, so no real company data was used
+- **134 standard and 77 hard test cases**, with expected values computed from the data
+- A streaming load test at 1–100 concurrent users with a shared prompt prefix, an agent accuracy benchmark, and a simulation of a full working day
+- Models served with **vLLM**, kept on localhost behind an SSH tunnel; per-request raw data and every chart are in the repository
+
+## Tech Stack
+
+- **vLLM** on an RTX PRO 4000 Blackwell (24 GB)
+- **Python** benchmarks, pipelines and cost model
+- Qwen3.5, Qwen3, Ministral, Mistral-NeMo in BF16, FP8, AWQ and W4A16
+
+---
+
+**Study and data:** [github.com/Toni-d-e-v/private-ai-server-benchmark](https://github.com/Toni-d-e-v/private-ai-server-benchmark) · MIT

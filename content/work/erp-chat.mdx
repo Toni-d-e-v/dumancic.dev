@@ -1,0 +1,41 @@
+---
+title: "ERP Chat – Ask Sage 100 Questions in Plain Language"
+publishedAt: "2026-06-08"
+summary: "A Windows desktop app that answers questions about a Sage 100 ERP database in German or English. It generates SQL, validates it as a single read-only statement against a whitelist of tables, runs it with a read-only account, and always shows the SQL next to the answer. Built for a client; data is blurred."
+tag: "Client work"
+images:
+  - "/images/projects/erp-chat/cover.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Full-Stack Developer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+---
+
+## Overview
+
+The data in an ERP is only as useful as the person who can write SQL against it. For most of the people who need an answer, like *which customers bought the most this year* or *which items are below minimum stock*, that person is someone else.
+
+**ERP Chat** lets them ask in plain German or English. The answer comes with the SQL that produced it, so it can be checked, and nothing it runs can change a single row.
+
+*The illustration is blurred: the client's database and figures are confidential.*
+
+## What it does
+
+- **Questions in German or English**, answered as a table or a chart
+- **Every answer shows its SQL**, with Show SQL and CSV export
+- **A safety gate before every query**: one statement, `SELECT` only, tables from a whitelist, row and time limits, run with a read-only database account
+- **Self-correction**: when validation rejects a query, the model gets the reason and tries again
+- **History and an audit trail** of every question and query, stored locally
+- **Credentials stay on the machine**, encrypted in Windows Credential Manager
+
+## How it's built
+
+An Electron app with no separate backend: the main process orchestrates schema context, SQL generation, validation, execution and result shaping. Generation runs on a hosted model server for now. The on-device path with a local GGUF model is kept in the code for when it is fast enough on ordinary office PCs. SQL is parsed with a T-SQL parser before anything reaches the database.
+
+## Tech Stack
+
+- **Electron** + **electron-vite**, **React** + **TypeScript**, **Recharts**
+- **node-sql-parser** (T-SQL), **mssql** with a read-only account
+- **better-sqlite3** for history, **keytar** + **safeStorage** (DPAPI) for credentials
+- **electron-builder** NSIS installer for Windows 10/11

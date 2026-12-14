@@ -1,0 +1,45 @@
+---
+title: "Gentlemen's Barber Shop – Salon Management at Zero Monthly Cost"
+publishedAt: "2026-09-10"
+summary: "Salon software for a barber shop in Sarajevo, replacing a paid booking system: a calendar split by barber with drag-and-drop, recurring appointments, clients, a price list, expenses, and reports for revenue and commission. Realtime sync between the front-desk tablet and the owner's phone, and it costs 0 KM a month to run."
+tag: "SaaS"
+images:
+  - "/images/projects/gentlemens/calendar.webp"
+  - "/images/projects/gentlemens/reports.webp"
+  - "/images/projects/gentlemens/clients.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Design & Full-Stack Developer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+---
+
+## Overview
+
+**Gentlemen's Barber Shop** in Sarajevo ran on iBeauty, a paid booking system. They wanted their own tool: one that fits how the shop actually works, with split shifts, an owner who also cuts hair and commission that differs per barber and per service, and that costs nothing every month.
+
+It was planned in a written spec, with every open question decided before the build and a 14-working-day schedule, and handed over with a training session and a user guide in Croatian.
+
+## What it does
+
+- **Calendar** in four views: day split by barber, day, week and month, with drag-and-drop, status colours, absences and non-working hours shaded underneath, and a current-time line
+- **Recurring appointments** that behave like real ones: move a single occurrence and the series leaves it alone
+- **Clients** with search by name or phone, notes and visit history; a shared phone number is flagged, not blocked
+- **Services and price list**, staff with **working hours per weekday in several intervals**, and expenses
+- **Reports**: daily snapshot, revenue by day, week, month, barber or service, commission and utilisation, with Excel export and print-ready PDFs
+- **Roles**: the owner sees everything; barbers see only what they need
+
+## How it's built
+
+The hardest part was the calendar. The resource views of FullCalendar are a paid plugin and react-big-calendar has no per-person columns, so the grid is built from scratch: a CSS Grid time canvas with dnd-kit, one engine for all four views. A Supabase Realtime channel keeps every screen in sync, and drags update instantly and reconcile with the server.
+
+Security lives in Postgres: every table has row-level security, and the one privileged action (managing staff accounts) runs in a single Edge Function. Recurring appointments are real rows. A `pg_cron` job inside Postgres extends every series six months ahead each night, and the calendar generates on demand if it is ever asked for a later week.
+
+The frontend is a static export, so it runs on Cloudflare Pages for free (commercial use allowed), on Supabase's free tier. A suite of 158 scripted checks drives the real stack instead of mocks.
+
+## Tech Stack
+
+- **Next.js 15** + **React 19**, static export, **Tailwind CSS 4**
+- **Supabase**: Postgres 17, Auth, Realtime, one Edge Function, `pg_cron`
+- **TanStack Query**, **dnd-kit**, hand-written SpreadsheetML for Excel
+- Hosted on **Cloudflare Pages**

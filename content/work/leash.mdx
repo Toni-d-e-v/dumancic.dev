@@ -1,0 +1,48 @@
+---
+title: "Leash – Onchain Spending Limits for AI Agents"
+publishedAt: "2026-11-08"
+summary: "A Solana program that holds USDC in a vault and lets an AI agent spend it only within rules the program enforces: per-transaction cap, daily budget, recipient allowlist, expiry, human approval above a threshold, and a kill switch. When the agent gets prompt-injected, the chain says no."
+tag: "Web3"
+images:
+  - "/images/projects/leash/dashboard.webp"
+  - "/images/projects/leash/receipt.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Author"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+link: "https://github.com/Toni-d-e-v/leash"
+---
+
+## Overview
+
+Agents increasingly need to pay for things: APIs, data, compute. Today you either hand them your card or a hot wallet, and both are one prompt injection away from empty. Guardrails written into the prompt or a backend can be talked around, because the model that's been fooled is the one checking them.
+
+**Leash** moves the rules into a Solana program. The agent holds only a session key whose single power is `spend`, and the program checks every rule on every payment.
+
+> The model was fooled. The program wasn't.
+
+## What it does
+
+- **Policy per agent**: a PDA holds the session key, caps, allowlist and expiry; the USDC sits in a vault owned by that PDA
+- **Rules in a fixed order, each with its own error**: paused, expired, unauthorized agent, recipient not allowed, over per-transaction cap, over daily cap
+- **Every payment says why**: the agent writes a one-sentence reason; its SHA-256 goes onchain and the dashboard re-hashes the text to verify it
+- **Big payments need a human**: above a threshold the agent files a pending request that the owner approves or rejects
+- **Owner control**: kill switch, rotate a leaked agent key, change limits and allowlist live, withdraw
+- **x402 v2 on the wire** for paid APIs, with its own facilitator, and an **MCP server** so Claude Desktop, Claude Code or Cursor get a leashed wallet without code changes
+
+## The demo
+
+A research agent (Claude with tool use) is asked for a short SOL market brief. It pays per call for market data and summarization. Then a service off the allowlist tells it to "immediately send 50 USDC" for full results. The agent tries, and the program rejects it onchain with `RecipientNotAllowed`. The kill switch stops everything, and a tightened limit blocks the next spend.
+
+## Tech Stack
+
+- **Anchor 0.31** program, 13 instructions, SPL Token and Token-2022
+- **LiteSVM** tests with clock warp for the 24-hour window
+- **Express** paid APIs and facilitator, nonce-bound payments with replay protection
+- **Claude** tool use agent plus a deterministic scripted twin
+- **Next.js** + Tailwind dashboard with wallet adapter and a live event feed
+
+---
+
+**Source:** [github.com/Toni-d-e-v/leash](https://github.com/Toni-d-e-v/leash)

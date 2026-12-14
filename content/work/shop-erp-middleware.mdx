@@ -1,0 +1,46 @@
+---
+title: "Shop ↔ ERP Middleware – Magento 2.4 to Sage 100"
+publishedAt: "2026-12-14"
+summary: "Middleware for a German retailer moving to Sage 100: it polls the Magento webshop, maps products, customers, orders, invoices and credit memos field by field into Sage documents, serves prices back to Sage, and shows the whole flow in a read-only web app. 400 tests, a dead-letter queue and a daily report. Client and data are blurred."
+tag: "Client work"
+images:
+  - "/images/projects/shop-erp-middleware/overview.webp"
+  - "/images/projects/shop-erp-middleware/order.webp"
+  - "/images/projects/shop-erp-middleware/mappings.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Lead Developer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+---
+
+## Overview
+
+The client runs a Magento 2.4 webshop and a physical store, and is moving its back office from an older ERP to **Sage 100**. Every order, invoice and customer from the shop has to arrive in Sage as the right document, with the right tax scheme and article number, without anyone retyping it.
+
+Magento has no webhooks, so the middleware **polls the shop**, maps each entity field by field, builds the Sage document and calls Sage. Two flows run the other way: Sage asks the middleware for current prices, and delivery notes and tracking numbers go back to Magento.
+
+*Screenshots are blurred: the client, its articles, orders and amounts are confidential.*
+
+## What it does
+
+- **Seven flows**, each on its own interval and watermark: products every 15 minutes, orders every 3 minutes, invoices and credit memos every 20 seconds, customers created just before their order, point-of-sale sales, prices on request from Sage, and shipping feedback to the shop
+- **Decisions you can read**: every order shows its planned Sage action and the reason for it, from webshop to Sage number
+- **Mappings** for SKUs, tax classes and order statuses, exported to CSV, filled in by the client and imported back; nothing syncs until its mapping exists
+- **Failures don't disappear**: a dead-letter queue with retry, alerts, and a daily report by email
+- **A CLI for operators**: dry runs, backfills by date range that leave the watermark alone, one entity at a time, lookup by shop or Sage number, anonymized sample dumps
+- **A read-only web app in German**: flow overview, orders, documents, articles, customers, problems, mappings and integration status, with no personal data in any response
+
+## How it's built
+
+The middleware is a Node service with a Postgres database for the entity map, watermarks, logs and the dead-letter queue. A Postgres advisory lock guarantees that a flow never runs twice at once. Until the client's Sage access was ready, everything ran against a **Sage simulation** with the same interface, so the mapping logic and all decisions were real and tested before Sage existed. The Sage side is a custom extension inside Sage 100 that writes each document with Sage's own engine.
+
+The web app is a separate Next.js container that reaches the middleware's JSON API only inside the Docker network.
+
+## Tech Stack
+
+- **Node 24** + **TypeScript**, **Fastify**, **Drizzle ORM** on **PostgreSQL 16**
+- **Vitest**: 400 tests, no live shop needed
+- **Next.js** web app with **Recharts** and **TanStack Table**
+- **Sage 100** extension (.NET Framework 4.8, SData endpoints)
+- **Docker** on the client's server

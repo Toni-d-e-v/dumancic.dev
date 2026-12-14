@@ -1,0 +1,46 @@
+---
+title: "Parhelion – Your Own Solana-Compatible Chain in One Command"
+publishedAt: "2026-07-13"
+summary: "An open-source sovereign SVM chain in Rust: `par new mychain --token IRON` creates a chain with its own gas token, and the stock Solana CLI, Anchor and web3.js work against it unmodified. Optional state-root anchoring to Solana, about 3–5k readable lines, and an 11-chapter book written from the code."
+tag: "Open Source"
+images:
+  - "/images/projects/parhelion/home.webp"
+  - "/images/projects/parhelion/book.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Author"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+link: "https://github.com/Toni-d-e-v/parhelion"
+---
+
+## Overview
+
+A *parhelion* (a sundog) is the smaller mock sun that appears beside the real one. **Parhelion** is the same idea for blockchains: your own small chain, shining next to Solana.
+
+It is for when *the chain itself* is the product, for hackathon teams, game developers, students and communities who want their own chain on a $5 VPS. If you are testing a dapp for Solana mainnet, `solana-test-validator` is still the right tool, and the README says so up front.
+
+## What it does
+
+- **One command to a running chain**: `par new mychain --token IRON --supply 1000000000`, then `par start`. Blocks land every 400 ms and the native gas token is yours
+- **Solana tooling, unmodified**: the JSON-RPC surface that `solana` CLI, Anchor and web3.js actually use. Airdrops, transfers, `solana program deploy` and `anchor deploy` all work
+- **Real BPF programs**, executed by the `solana-svm` crate, the same executor that runs Solana mainnet
+- **Anchored to Solana**: an optional Anchor program on devnet or mainnet stores the chain's state roots, and `par verify` checks them
+- **A 90-second demo script** that runs two chains, deploys, anchors one onto the other and verifies
+
+## How it's built
+
+A single, transparent sequencer, the architecture every major rollup launched with, with the trust model written down honestly in the whitepaper. The code is deliberately small (about 3–5k lines across six crates) so it doubles as a minimal reference implementation of an SVM chain: block format, storage, RPC and settlement each have their own spec.
+
+All seven roadmap phases are complete in v0.1.0, verified against stock solana-cli, Anchor and web3.js, with an adversarial test suite. Parhelion is the successor to redstone-rs, a proof-of-stake L1 I built in 2021–2022 at 14. The decision log records which classes of bugs were fixed deliberately this time.
+
+## Tech Stack
+
+- **Rust**, six crates, `solana-svm` executor
+- **sled** storage, **borsh** encoding
+- **Anchor** settlement program on Solana
+- **Next.js** site with the book, posts and FAQ
+
+---
+
+**Source:** [github.com/Toni-d-e-v/parhelion](https://github.com/Toni-d-e-v/parhelion) · MIT

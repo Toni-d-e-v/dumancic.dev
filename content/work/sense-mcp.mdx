@@ -1,0 +1,47 @@
+---
+title: "SenseMCP – Spatial Navigation Instead of RAG for AI Agents"
+publishedAt: "2026-04-12"
+summary: "An open-source MCP server that replaces flat top-k retrieval with cone-shaped queries through embedding space. Agents scan, look, move, find paths and intersect directions, and keep their position between steps. On a synthetic benchmark it finds 20x more bridge items than RAG on connection-finding questions."
+tag: "Open Source"
+images:
+  - "/images/projects/sense-mcp/cover.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Author"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+link: "https://github.com/Toni-d-e-v/sense-mcp"
+---
+
+## Overview
+
+Standard RAG is stateless and single-shot: embed the query, fetch the top-k most similar documents, done. That works for lookups and breaks down for multi-hop questions, connections between topics that share no keywords, and follow-ups that should start from where the last answer left off.
+
+**SenseMCP** gives the agent a field of vision. Every item is a point in embedding space, and a query is a cone: an origin, a direction, an angle and a depth. Narrow cones are precise, wide cones explore.
+
+## What it does
+
+- **14 MCP tools**: `look`, `scan`, `focus`, `move`, `path`, `intersect`, `zoom`, `suggest`, `remember`, `history`, `ingest`, `status` and more
+- **A navigation loop** instead of one query: scan for clusters, look in a direction, move toward something interesting, look again, find stepping stones between two concepts, intersect several directions
+- **Spatial memory**: position, history and explored regions persist between calls, so follow-ups build on what came before
+- **Adaptive scoring**: alignment, proximity and importance re-weight themselves to the data's distribution, so positional and origin-based queries both work without tuning
+- **Reranking** for diversity (MMR) or novelty, k-means clustering for overviews, and a strategy advisor that recommends the next tool
+
+## Results
+
+- **SenseMCP**: P@5 **0.331**, P@10 **0.269**, **1.3** bridge items, **13.6** subdomains
+- Reranked RAG, the best baseline: P@5 0.269, P@10 0.227, 0.5 bridge items, 6.2 subdomains
+- Naive RAG: P@5 0.258, P@10 0.206, 0.3 bridge items, 6.4 subdomains
+
+On the synthetic benchmark (1,048 items, five domains with known bridges), connection-finding questions surface 2.0 bridges against 0.1 for RAG, and exploration covers 76% more subdomains. Single-hop lookups stay at parity. A second benchmark runs on real Wikipedia chunks with 384-dimensional embeddings.
+
+## Tech Stack
+
+- **TypeScript**, **Model Context Protocol** over stdio
+- Cone engine, reranker, k-means clusterer and strategy advisor
+- In-memory or **HNSW** (hnswlib-node) vector store
+- Benchmarks against naive, reranked and iterative RAG
+
+---
+
+**Source:** [github.com/Toni-d-e-v/sense-mcp](https://github.com/Toni-d-e-v/sense-mcp)

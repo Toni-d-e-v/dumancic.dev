@@ -1,0 +1,43 @@
+---
+title: "Consensus Playground – An Oscilloscope for Blockchain Consensus"
+publishedAt: "2026-07-08"
+summary: "An interactive browser lab that teaches how blockchains agree on order by letting you operate the algorithms: inject latency and jitter, partition the network, run adversaries, and watch ordering, forks and finality happen live. Every run is a deterministic simulation you can share as a link and replay exactly."
+tag: "Open Source"
+images:
+  - "/images/projects/consensus-playground/time-ordering.webp"
+  - "/images/projects/consensus-playground/exhibits.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Author"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+link: "https://toni-d-e-v.github.io/consensus-playground/"
+---
+
+## Overview
+
+Consensus is usually taught with diagrams that never go wrong. **Consensus Playground** is the opposite: you get the controls and break things. Add latency, drop messages, split the network, turn on an adversary, and watch what each algorithm does about it.
+
+There is no backend. Every "node" is simulated in your browser, deterministically: the same seed tells the same story every time.
+
+## What it does
+
+- **Exhibit 1, Time & ordering** (live): why there is no "at the same time" between machines. Wall-clock snapshots against quorum snapshots, drifting clocks per node, and the **Forge the past** attack, where a node backdates transactions into closed snapshots
+- **Chaos controls**: latency, jitter, message loss, partitions, adversary share, clock drift, snapshot length, seed and speed, all changeable while it runs
+- **A story feed** that narrates what just happened in plain language, and a panel that lists what the simulation simplifies
+- **Shareable replays**: the URL encodes the seed and every live command, so a link reproduces the exact run
+- Coming next: fork wars (proof of work), BFT voting rounds, DAG snapshots and Solana's clock
+
+## How it's built
+
+One framework-free simulation engine, with no React, no DOM, no wall clock and no `Math.random`. Each exhibit is a configuration of that engine plus a visual skin. Lint rules enforce the engine's purity, and a determinism harness checks that replays match. Randomness comes from a seeded mulberry32 RNG, and a tick loop replays live commands.
+
+## Tech Stack
+
+- **React 18** + **TypeScript** (strict) + **Vite** + **Tailwind**
+- **Vitest**, custom ESLint purity rules, determinism harness
+- Static deploy on **GitHub Pages** via CI
+
+---
+
+**Live:** [toni-d-e-v.github.io/consensus-playground](https://toni-d-e-v.github.io/consensus-playground/)

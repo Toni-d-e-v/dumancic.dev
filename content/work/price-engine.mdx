@@ -1,0 +1,44 @@
+---
+title: "Price Engine – Automated Pricing for a Precious-Metals Trader"
+publishedAt: "2026-12-01"
+summary: "A pricing system for a precious-metals trading company in Germany: it fetches gold, silver, platinum and copper rates, runs them through a three-stage spot chain and per-article formulas for every customer group, and publishes the prices to the WooCommerce shop. Replaced a fragile PHP system. Client and data are blurred."
+tag: "Client work"
+images:
+  - "/images/projects/price-engine/shop-prices.webp"
+  - "/images/projects/price-engine/prices.webp"
+  - "/images/projects/price-engine/rate-history.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Full-Stack Developer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+---
+
+## Overview
+
+A precious-metals trader changes its prices whenever the metal does. The old system scraped rates from a website, evaluated price formulas with PHP's `eval()` and wrote straight into the shop's database. It worked until it didn't.
+
+**Price Engine** replaces it with a proper system: rates from an API, formulas that can't execute code, a shop integration over REST, roles, and an audit log of every change.
+
+*Screenshots are blurred: the client, its articles and prices are confidential.*
+
+## What it does
+
+- **Metal rates** for gold, silver, platinum and copper, fetched on a schedule from metals-api.com and kept as history
+- **A three-stage spot chain**: the raw rate, plus a global markup per metal, then spot rules (for example +2%) that produce the final rate per gram
+- **Prices per article and customer group** from configurable formulas: metal weight, spot, fabrication costs and a markup or discount per group
+- **WooCommerce publishing** over the REST API, with shop attributes, dimensions, tax class, categories and per-article release to the shop
+- **Master data**: price groups, formulas, articles with seven SKU attributes, article groups, manufacturers, suppliers, holidays and tax mapping, with import from the client's Excel article master
+- **Spot buy and sell** views, rate and price history with export, a **public API** for spot rates with a configurable rate limit
+- **Three roles** (admin, price editor, viewer) and an audit log
+
+## How it's built
+
+Formulas are evaluated with **mathjs** instead of `eval()`, so a price formula can compute but never run code. The backend is an Express API on Prisma, with `node-cron` for scheduled rate fetches and price runs. The admin interface is Next.js with a mock mode that runs the whole UI without a backend, which is how the screenshots here were taken.
+
+## Tech Stack
+
+- **Next.js** + **TypeScript** admin interface
+- **Express** + **Prisma**, **mathjs** formulas, **node-cron**
+- **WooCommerce REST API**, **metals-api.com**
+- **Docker Compose** deployment

@@ -10,7 +10,9 @@ import { Reveal } from "@/components/Reveal";
 import { SocialIcons } from "@/components/SocialIcons";
 import { Aurora } from "@/components/Aurora";
 import { FeaturedAwardsGrid } from "@/components/Awards";
+import type { Metadata } from "next";
 import { getPosts } from "@/lib/posts";
+import { homeJsonLd } from "@/lib/seo";
 import {
   stats,
   services,
@@ -26,6 +28,10 @@ import {
   workTags,
   calendarLink,
 } from "@/content/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const mono = "var(--font-mono), monospace";
 
@@ -84,6 +90,10 @@ export default function Home() {
 
   return (
     <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
       <Nav workCount={work.length} />
 
       {/* ===== HERO ===== */}

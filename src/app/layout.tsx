@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Hanken_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import IntroSplash from "@/components/IntroSplash";
+import { SITE_URL } from "@/lib/seo";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -26,7 +27,7 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dumancic.dev"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Toni Dumančić — Web3 & full-stack products that ship",
     template: "%s · dumancic.dev",
@@ -37,10 +38,14 @@ export const metadata: Metadata = {
     title: "Toni Dumančić — dumancic.dev",
     description:
       "Web3 & full-stack products that ship. Built in Mostar, for teams everywhere.",
-    url: "https://dumancic.dev",
     siteName: "dumancic.dev",
     images: ["/images/og/home.jpg"],
     type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@toni__dev",
   },
 };
 

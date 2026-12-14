@@ -8,6 +8,7 @@ import { getPosts } from "@/lib/posts";
 const mono = "var(--font-mono), monospace";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/work" },
   title: "Work",
   description: "Products and projects designed, built and shipped by Toni Dumančić.",
 };

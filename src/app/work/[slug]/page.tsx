@@ -21,9 +21,23 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPost("work", slug);
   if (!post) return {};
+  const { title, summary, publishedAt, images, image } = post.metadata;
+  const cover = images?.[0] ?? image;
   return {
-    title: post.metadata.title,
-    description: post.metadata.summary,
+    title,
+    description: summary,
+    alternates: { canonical: `/work/${slug}` },
+    openGraph: {
+      type: "article",
+      url: `/work/${slug}`,
+      siteName: "dumancic.dev",
+      title,
+      description: summary,
+      publishedTime: publishedAt,
+      authors: ["Toni Dumančić"],
+      images: cover ? [cover] : ["/images/og/home.jpg"],
+    },
+    twitter: { card: "summary_large_image", title, description: summary, creator: "@toni__dev" },
   };
 }
 

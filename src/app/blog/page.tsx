@@ -8,6 +8,7 @@ import { getPosts, getWorkCount } from "@/lib/posts";
 const mono = "var(--font-mono), monospace";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/blog" },
   title: "Blog",
   description: "Writing about Web3, startups and building real-world software.",
 };

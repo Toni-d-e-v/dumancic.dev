@@ -10,6 +10,7 @@ import { getWorkCount } from "@/lib/posts";
 const mono = "var(--font-mono), monospace";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
   description:
     "Toni Dumančić — a Mostar-based Web3 & full-stack developer building blockchain products, SaaS platforms and web apps.",

@@ -1,0 +1,50 @@
+---
+title: "Župa Polog – Website for a Catholic Parish near Mostar"
+publishedAt: "2026-12-14"
+summary: "The website of the Parish of the Nativity of the Blessed Virgin Mary in Polog, Diocese of Mostar-Duvno: mass schedule with the next mass always on the front page, weekly parish notices, news and events, photo albums and the parish history. Built on WordPress so the parish office can run it without a developer, self-hosted in Docker behind nginx."
+tag: "Website"
+images:
+  - "/images/projects/zupa-polog/hero.webp"
+  - "/images/projects/zupa-polog/mass-schedule.webp"
+  - "/images/projects/zupa-polog/gallery.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Design & Full-Stack Developer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+link: "https://zupapolog.com"
+---
+
+## Overview
+
+**Župa Polog** is the parish of the Nativity of the Blessed Virgin Mary in Polog, a village just outside Mostar in the Diocese of Mostar-Duvno. Parishioners mostly come for a handful of things: when is the next mass, what is in this week's notices, and photos from the last feast.
+
+The site puts those first. The people who keep it up to date are in the parish office, not developers, so every piece is something they can edit from the WordPress dashboard, with a built-in guide written for them.
+
+## What it does
+
+- **Mass schedule**: each mass time is its own entry, grouped by day and season, and the front page always shows the **next mass**. Weekdays without a fixed time say "according to the parish bulletin" instead of showing a wrong hour
+- **Parish notices and news**: weekly notices as ordinary posts. News items can carry an event date, show up in the upcoming list and export to a calendar (`.ics`)
+- **Gallery**: photo albums sorted by the date they were taken, a search over albums, and the latest five on the front page
+- **Parish history**: how the parish was founded in 1965, the building of the church by the whole village, every parish priest and curate, and the priests and religious who came from Polog
+- **Contact** with the office's phone numbers and a map, plus a parish settings page for contact details, the priest's name and photo, and the front-page photo
+
+## How it's built
+
+The rule that shaped it: **content must outlive the design**. Ten years of notices shouldn't depend on a theme. So all content types, fields, blocks and structured data live in a must-use plugin, and the theme on top of Blocksy only does presentation and can be replaced.
+
+There is no build step: no `npm` and no bundler. The eight custom blocks (next mass, mass schedule, news mosaic, gallery bento and others) are registered in plain PHP, and WordPress builds their editing controls from the block definitions. The theme's JavaScript is about 120 lines with no dependencies, and the fonts (Fraunces and Inter) are subset and served locally.
+
+For search, every page carries **schema.org** data: a `Church` with address, coordinates, phone and Sunday mass times, an `Event` for each dated news item, and breadcrumbs, along with hand-written meta descriptions, Open Graph images and a sitemap.
+
+## Tech Stack
+
+- **WordPress** with a **Blocksy** child theme and a must-use plugin for all content
+- **PHP 8.2**, custom post types and server-rendered blocks, no build tools
+- **MariaDB 11**
+- **Docker Compose** on a VPS, behind **nginx** with **Let's Encrypt**
+- **The SEO Framework**, custom JSON-LD, **UpdraftPlus** backups
+
+---
+
+**Live:** [zupapolog.com](https://zupapolog.com)

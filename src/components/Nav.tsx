@@ -73,8 +73,8 @@ export function Nav({ workCount = 0 }: { workCount?: number }) {
           <Link href="/about" style={linkStyle} className="dd-link-hover-light">
             About
           </Link>
-          <Link href="/blog" style={linkStyle} className="dd-link-hover-light">
-            Blog
+          <Link href="/#process" style={linkStyle} className="dd-link-hover-light">
+            Process
           </Link>
           <Link href="/#words" style={linkStyle} className="dd-link-hover-light">
             Words

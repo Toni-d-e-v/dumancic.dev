@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { WorkLayout } from "@/content/site";
 
 export type WorkItem = {
@@ -12,6 +12,7 @@ export type WorkItem = {
   image?: string;
   tag?: string;
   year?: string;
+  industries?: string[];
 };
 
 export type WorkGroup = {
@@ -75,7 +76,7 @@ function Meta({ item }: { item: WorkItem }) {
 
 function Showcase({ item, flip }: { item: WorkItem; flip: boolean }) {
   return (
-    <Link href={`/work/${item.slug}`} className={`wk-card wk-showcase${flip ? " wk-flip" : ""}`} style={{ viewTransitionName: `wk-${item.slug}` }}>
+    <Link href={`/work/${item.slug}`} className={`wk-card wk-showcase${flip ? " wk-flip" : ""}`}>
       <Frame src={item.image} alt={item.name} />
       <div className="wk-showcase-text">
         <Meta item={item} />
@@ -90,7 +91,7 @@ function Showcase({ item, flip }: { item: WorkItem; flip: boolean }) {
 
 function BentoCard({ item, span }: { item: WorkItem; span: number }) {
   return (
-    <Link href={`/work/${item.slug}`} className="wk-card wk-bento" style={{ ["--span" as string]: span, viewTransitionName: `wk-${item.slug}` }}>
+    <Link href={`/work/${item.slug}`} className="wk-card wk-bento" style={{ ["--span" as string]: span }}>
       <Frame src={item.image} alt={item.name} />
       <div className="wk-body">
         <Meta item={item} />
@@ -104,7 +105,7 @@ function BentoCard({ item, span }: { item: WorkItem; span: number }) {
 
 function DenseCard({ item }: { item: WorkItem }) {
   return (
-    <Link href={`/work/${item.slug}`} className="wk-card wk-dense" style={{ viewTransitionName: `wk-${item.slug}` }}>
+    <Link href={`/work/${item.slug}`} className="wk-card wk-dense">
       <Frame src={item.image} alt={item.name} ratio="4 / 3" />
       <div className="wk-body wk-body-tight">
         <h3 className="wk-name wk-name-sm">{item.name}</h3>
@@ -117,7 +118,7 @@ function DenseCard({ item }: { item: WorkItem }) {
 
 function ListRow({ item }: { item: WorkItem }) {
   return (
-    <Link href={`/work/${item.slug}`} className="wk-row" style={{ viewTransitionName: `wk-${item.slug}` }}>
+    <Link href={`/work/${item.slug}`} className="wk-row">
       <Frame src={item.image} alt={item.name} ratio="16 / 10" />
       <div>
         <h3 className="wk-name">{item.name}</h3>
@@ -175,44 +176,96 @@ function Group({ g }: { g: WorkGroup }) {
   );
 }
 
+const slugify = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export function WorkBrowser({ groups }: { groups: WorkGroup[] }) {
   const [active, setActive] = useState<string>(ALL);
-  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const [industry, setIndustry] = useState<string>(ALL);
 
-  // Filter je u adresi (#websites), pa se može podijeliti poveznica na jednu sekciju.
+  // Industrije s brojem projekata, najčešće prve.
+  const industries = (() => {
+    const count = new Map<string, number>();
+    groups.forEach((g) => g.items.forEach((it) => it.industries?.forEach((i) => count.set(i, (count.get(i) ?? 0) + 1))));
+    return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([label, n]) => ({ id: slugify(label), label, n }));
+  })();
+
+  // Filteri su u adresi (/work?industry=web3#websites), pa se može podijeliti poveznica.
   useEffect(() => {
-    const fromHash = () => {
+    const fromUrl = () => {
       const h = window.location.hash.slice(1);
       setActive(groups.some((g) => g.id === h) ? h : ALL);
+      const q = new URLSearchParams(window.location.search).get("industry") ?? "";
+      setIndustry(industries.some((i) => i.id === q) ? q : ALL);
     };
-    fromHash();
-    window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
+    fromUrl();
+    window.addEventListener("hashchange", fromUrl);
+    return () => window.removeEventListener("hashchange", fromUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groups]);
 
-  const choose = (id: string) => {
-    const apply = () => {
-      setActive(id);
-      history.replaceState(null, "", id === ALL ? window.location.pathname : `#${id}`);
-    };
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (!reduce && doc.startViewTransition) doc.startViewTransition(apply);
-    else apply();
+  const writeUrl = (sec: string, ind: string) => {
+    const q = ind === ALL ? "" : `?industry=${ind}`;
+    history.replaceState(null, "", `${window.location.pathname}${q}${sec === ALL ? "" : `#${sec}`}`);
   };
 
-  const shown = active === ALL ? groups : groups.filter((g) => g.id === active);
-  const tabs = [{ id: ALL, label: "All", count: total }, ...groups.map((g) => ({ id: g.id, label: g.label, count: g.items.length }))];
+  // Stari rezultat kratko izblijedi, pa novi uđe u kaskadi. Bez view
+  // transitiona: kartice tada lete preko naslova sekcija s pozicije na poziciju.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<"idle" | "out">("idle");
+  const [run, setRun] = useState(0);
+  const transition = (apply: () => void) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const settle = () => {
+      apply();
+      setRun((n) => n + 1);
+      setPhase("idle");
+      // ako je vrh rezultata iznad ekrana, vrati se na njega (ispod sticky filtera)
+      const el = rootRef.current;
+      if (el) {
+        const top = el.getBoundingClientRect().top + window.scrollY - 150;
+        if (window.scrollY > top) window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+      }
+    };
+    if (reduce) return settle();
+    setPhase("out");
+    window.setTimeout(settle, 160);
+  };
+
+  const choose = (id: string) =>
+    transition(() => {
+      setActive(id);
+      writeUrl(id, industry);
+    });
+
+  const chooseIndustry = (id: string) =>
+    transition(() => {
+      const next = industry === id ? ALL : id;
+      setIndustry(next);
+      writeUrl(active, next);
+    });
+
+  const label = industries.find((i) => i.id === industry)?.label;
+  const filtered = groups
+    .map((g) => (label ? { ...g, items: g.items.filter((it) => it.industries?.includes(label)) } : g))
+    .filter((g) => g.items.length);
+  const total = filtered.reduce((n, g) => n + g.items.length, 0);
+
+  const shown = active === ALL ? filtered : filtered.filter((g) => g.id === active);
+  const tabs = [
+    { id: ALL, label: "All", count: total },
+    ...groups.map((g) => ({ id: g.id, label: g.label, count: filtered.find((f) => f.id === g.id)?.items.length ?? 0 })),
+  ];
 
   return (
     <>
-      <nav className="wk-filter" aria-label="Filter projects">
+      <nav className="wk-filter" aria-label="Filter projects by type">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             className="wk-tab"
             aria-pressed={active === t.id}
+            disabled={t.count === 0 && active !== t.id}
             onClick={() => choose(t.id)}
           >
             {t.label}
@@ -221,10 +274,39 @@ export function WorkBrowser({ groups }: { groups: WorkGroup[] }) {
         ))}
       </nav>
 
-      <div className="wk-groups">
-        {shown.map((g) => (
-          <Group key={g.id} g={g} />
-        ))}
+      {industries.length > 1 && (
+        <div className="wk-industry" role="group" aria-label="Filter projects by industry">
+          <span className="wk-industry-label">Industry</span>
+          {industries.map((i) => (
+            <button
+              key={i.id}
+              type="button"
+              className="wk-chip"
+              aria-pressed={industry === i.id}
+              onClick={() => chooseIndustry(i.id)}
+            >
+              {i.label}
+            </button>
+          ))}
+          {industry !== ALL && (
+            <button type="button" className="wk-chip-clear" onClick={() => chooseIndustry(industry)}>
+              Clear
+            </button>
+          )}
+        </div>
+      )}
+
+      <div ref={rootRef} key={run} className={`wk-groups wk-anim${phase === "out" ? " is-out" : ""}`}>
+        {shown.length ? (
+          shown.map((g) => <Group key={g.id} g={g} />)
+        ) : (
+          <p className="wk-empty">
+            No {label} projects in this section yet.{" "}
+            <button type="button" className="wk-chip-clear" onClick={() => choose(ALL)}>
+              Show all sections
+            </button>
+          </p>
+        )}
       </div>
     </>
   );

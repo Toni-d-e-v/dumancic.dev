@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { track } from "@vercel/analytics";
-import { calendarLink, person } from "@/content/site";
+import { availability, calendarLink, person } from "@/content/site";
 
 const DISMISS_KEY = "dd-cta-dismissed";
 
@@ -97,7 +97,7 @@ export default function FloatingCTA() {
           <span className="dd-fcta-dot" aria-hidden="true" />
         </span>
         <span className="dd-fcta-text">
-          <span className="dd-fcta-eyebrow">Have a project in mind?</span>
+          <span className="dd-fcta-eyebrow">{availability || "Have a project in mind?"}</span>
           <span className="dd-fcta-title">Book a call with {person.name.split(" ")[0]}</span>
         </span>
         <span className="dd-fcta-label-short">Book a call</span>

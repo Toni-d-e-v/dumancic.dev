@@ -11,6 +11,12 @@ export type Team = {
   bio?: string;
 };
 
+export type Testimonial = {
+  quote: string;
+  name: string;
+  role?: string;
+};
+
 export type Metadata = {
   title: string;
   publishedAt: string;
@@ -20,6 +26,14 @@ export type Metadata = {
   tag?: string;
   team: Team[];
   link?: string;
+  /** Filter na /work, npr. ["Web3", "AI"]. */
+  industries: string[];
+  /** Kratke činjenice za "At a glance" — samo stvarne, iz sadržaja projekta. */
+  metrics: string[];
+  /** Jedna rečenica ishoda, prikazana na vrhu projekta. */
+  outcome?: string;
+  /** Citat klijenta, prikazan na kraju projekta. */
+  testimonial?: Testimonial;
 };
 
 export type Post = {
@@ -48,6 +62,10 @@ function readMDXFile(filePath: string): { metadata: Metadata; content: string } 
     tag: data.tag || "",
     team: data.team || [],
     link: data.link || "",
+    industries: data.industries || [],
+    metrics: data.metrics || [],
+    outcome: data.outcome || "",
+    testimonial: data.testimonial?.quote ? data.testimonial : undefined,
   };
 
   return { metadata, content };
@@ -61,8 +79,8 @@ function getMDXData(dir: string): Post[] {
   });
 }
 
-/** Read all posts from a content directory ("blog" | "work"), newest first. */
-export function getPosts(type: "blog" | "work"): Post[] {
+/** Read all posts from a content directory, newest first. */
+export function getPosts(type: "work"): Post[] {
   const dir = path.join(process.cwd(), "content", type);
   return getMDXData(dir).sort(
     (a, b) =>
@@ -71,7 +89,7 @@ export function getPosts(type: "blog" | "work"): Post[] {
   );
 }
 
-export function getPost(type: "blog" | "work", slug: string): Post | undefined {
+export function getPost(type: "work", slug: string): Post | undefined {
   return getPosts(type).find((p) => p.slug === slug);
 }
 

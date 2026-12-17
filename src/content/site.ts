@@ -1,6 +1,12 @@
 export const contactEmail = "info@dumancic.dev";
 export const calendarLink = "https://cal.com/tonidumancic";
 
+/**
+ * Kratka poruka o dostupnosti, npr. "Taking on 2 new projects for Q1 2027".
+ * Prazno = ne prikazuje se nigdje. Upiši samo ako je istina.
+ */
+export const availability = "";
+
 export const person = {
   name: "Toni Dumančić",
   role: "Founder · dumancic.dev",
@@ -266,6 +272,65 @@ export const faqs = [
   },
 ];
 
+/** "How we work" na naslovnici. Temeljeno na FAQ-u: poziv → pisani opseg → izrada → podrška. */
+export const processSteps = [
+  {
+    no: "01",
+    title: "Discovery call",
+    desc: "A short call about the problem, the users and what success looks like. No pitch deck needed.",
+    gets: "An honest take on approach & fit",
+  },
+  {
+    no: "02",
+    title: "Written scope",
+    desc: "A clear scope, a timeline with milestones and a price — in writing, before any work starts.",
+    gets: "Scope, milestones & price",
+  },
+  {
+    no: "03",
+    title: "Build in the open",
+    desc: "Steady progress with regular check-ins, so you always know where things stand and can steer early.",
+    gets: "Regular check-ins",
+  },
+  {
+    no: "04",
+    title: "Launch & support",
+    desc: "Deployment, monitoring and handover — plus ongoing support if you want me to stay on.",
+    gets: "A live product & handover",
+  },
+];
+
+/**
+ * Načini suradnje. `from` je okvirna cijena ("from €4k"); prazno = ne prikazuje se.
+ */
+export const engagements = [
+  {
+    title: "Fixed-scope project",
+    desc: "A product, platform or website built from scope to launch. Most run 4–12 weeks.",
+    fit: "New products & MVPs",
+    from: "",
+  },
+  {
+    title: "Ongoing partnership",
+    desc: "A monthly retainer for new features, infrastructure and support after launch.",
+    fit: "Live products that keep growing",
+    from: "",
+  },
+  {
+    title: "Join your team",
+    desc: "I drop into your codebase and workflow for a contract, a specific feature or a hard problem.",
+    fit: "Teams that need senior hands",
+    from: "",
+  },
+];
+
+/** Chipovi u kontakt formi — idu u tijelo maila. */
+export const contactOptions = {
+  type: ["Web app", "Web3", "Website", "AI / Integration", "Other"],
+  budget: ["Under €5k", "€5–15k", "€15–40k", "€40k+", "Not sure yet"],
+  timeline: ["ASAP", "1–3 months", "3+ months", "Flexible"],
+};
+
 export const footerCols = [
   {
     title: "Studio",
@@ -275,7 +340,7 @@ export const footerCols = [
       { t: "Services", h: "/#services" },
       { t: "Work", h: "/work" },
       { t: "About", h: "/about" },
-      { t: "Blog", h: "/blog" },
+      { t: "Process", h: "/#process" },
     ],
   },
   {
@@ -285,13 +350,6 @@ export const footerCols = [
       { t: "TAPP", h: "/work/tapp" },
       { t: "LetsGo Fitness", h: "/work/letsgoapp" },
       { t: "SolarSurge", h: "/work/solarsurge" },
-    ],
-  },
-  {
-    title: "Writing",
-    links: [
-      { t: "Blog", h: "/blog" },
-      { t: "Latest posts", h: "/blog" },
     ],
   },
   {

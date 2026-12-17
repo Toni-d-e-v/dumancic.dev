@@ -3,7 +3,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import { getPosts, type Post } from "@/lib/posts";
-import { workSections } from "@/content/site";
+import { getWorkGroups, splitTitle, yearOf } from "@/lib/work";
 import { WorkBrowser, type WorkGroup, type WorkItem } from "@/components/WorkBrowser";
 
 const mono = "var(--font-mono), monospace";
@@ -14,15 +14,8 @@ export const metadata: Metadata = {
   description: "Products and projects designed, built and shipped by Toni Dumančić.",
 };
 
-/** "RENTL – Book ad space…" → ime "RENTL" i podnaslov "Book ad space…". */
-function splitTitle(title: string): { name: string; tagline?: string } {
-  const m = title.match(/^(.+?)\s+[–—-]\s+(.+)$/) ?? title.match(/^([^:]+):\s+(.+)$/);
-  return m ? { name: m[1].trim(), tagline: m[2].trim() } : { name: title };
-}
-
 function toItem(p: Post): WorkItem {
   const { name, tagline } = splitTitle(p.metadata.title);
-  const year = /^\d{4}/.test(p.metadata.publishedAt ?? "") ? p.metadata.publishedAt.slice(0, 4) : undefined;
   return {
     slug: p.slug,
     name,
@@ -30,35 +23,17 @@ function toItem(p: Post): WorkItem {
     summary: p.metadata.summary,
     image: p.metadata.images?.[0] ?? p.metadata.image,
     tag: p.metadata.tag,
-    year,
+    year: yearOf(p),
+    industries: p.metadata.industries,
   };
-}
-
-function groupProjects(projects: Post[]): WorkGroup[] {
-  const bySlug = new Map(projects.map((p) => [p.slug, p]));
-  const used = new Set<string>();
-  const groups: WorkGroup[] = workSections.map((sec) => ({
-    id: sec.id,
-    label: sec.label,
-    title: sec.title,
-    blurb: sec.blurb,
-    layout: sec.layout,
-    featured: sec.featured ?? 0,
-    items: sec.slugs.flatMap((slug) => {
-      const p = bySlug.get(slug);
-      if (!p || used.has(slug)) return [];
-      used.add(slug);
-      return [toItem(p)];
-    }),
-  }));
-  const rest = projects.filter((p) => !used.has(p.slug)).map(toItem);
-  if (rest.length) groups.push({ id: "more", label: "More", title: "More", layout: "bento", featured: 0, items: rest });
-  return groups.filter((g) => g.items.length);
 }
 
 export default function WorkPage() {
   const projects = getPosts("work");
-  const groups = groupProjects(projects);
+  const groups: WorkGroup[] = getWorkGroups(projects).map(({ posts, ...g }) => ({
+    ...g,
+    items: posts.map(toItem),
+  }));
 
   return (
     <div style={{ background: "var(--bg)", color: "var(--ink)", minHeight: "100vh" }}>

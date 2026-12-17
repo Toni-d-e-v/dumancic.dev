@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { ServicesAccordion } from "@/components/ServicesAccordion";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ContactForm } from "@/components/ContactForm";
+import { ProcessSection } from "@/components/ProcessSection";
 import { Reveal } from "@/components/Reveal";
 import { SocialIcons } from "@/components/SocialIcons";
 import { Aurora } from "@/components/Aurora";
@@ -27,6 +28,7 @@ import {
   workShotLabels,
   workTags,
   calendarLink,
+  availability,
 } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -80,9 +82,7 @@ const accentBtn: React.CSSProperties = {
 };
 
 export default function Home() {
-  const blog = getPosts("blog");
   const work = getPosts("work");
-  const latestPosts = blog.slice(0, 2);
   const featured = featuredWorkSlugs
     .map((slug) => work.find((p) => p.slug === slug))
     .filter(Boolean)
@@ -803,70 +803,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== BLOG ===== */}
-      <section className="dd-section dd-gap">
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 16,
-            marginBottom: 36,
-          }}
-        >
-          <h2 style={{ fontSize: "clamp(26px,3vw,40px)", fontWeight: 700, letterSpacing: "-0.02em", margin: 0 }}>
-            Latest from the blog
-          </h2>
-          <Link
-            href="/blog"
-            className="dd-link-hover"
-            style={{
-              fontFamily: mono,
-              fontSize: 13,
-              letterSpacing: "1px",
-              textTransform: "uppercase",
-              color: "#605C56",
-              textDecoration: "none",
-            }}
-          >
-            All posts ↗
-          </Link>
-        </div>
-        <div className="dd-grid-posts">
-          {latestPosts.map((post, i) => (
-            <Reveal key={post.slug} delay={i * 90}>
-            <Link
-              href={`/blog/${post.slug}`}
-              className="dd-card-hover"
-              style={{
-                background: "#fff",
-                border: "1px solid rgba(14,14,14,0.07)",
-                borderRadius: 22,
-                padding: 30,
-                textDecoration: "none",
-                color: "#0E0E0E",
-                display: "flex",
-                flexDirection: "column",
-                gap: 18,
-                minHeight: 200,
-                boxShadow: "0 8px 24px -12px rgba(14,14,14,0.14)",
-              }}
-            >
-              <span style={{ fontFamily: mono, fontSize: 12, letterSpacing: "1px", color: "#A7A299" }}>
-                {formatDate(post.metadata.publishedAt)}
-              </span>
-              <h3 style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.32, letterSpacing: "-0.01em", margin: 0 }}>
-                {post.metadata.title}
-              </h3>
-              <span style={{ marginTop: "auto", color: "var(--accent)", fontWeight: 600, fontSize: 14 }}>
-                Read article ↗
-              </span>
-            </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {/* ===== PROCESS ===== */}
+      <ProcessSection />
 
       {/* ===== FAQ ===== */}
       <section id="faq" className="dd-section dd-section--narrow dd-gap">
@@ -939,6 +877,12 @@ export default function Home() {
               >
                 Let&apos;s talk.
               </h2>
+              {availability && (
+                <p className="dd-avail dd-avail--light">
+                  <span className="dd-avail-dot" aria-hidden="true" />
+                  {availability}
+                </p>
+              )}
               <p
                 style={{
                   fontSize: 18,
@@ -1067,17 +1011,4 @@ function ChipCard({ title, items }: { title: string; items: string[] }) {
       </div>
     </div>
   );
-}
-
-function formatDate(date: string): string {
-  if (!date) return "";
-  try {
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  } catch {
-    return date;
-  }
 }

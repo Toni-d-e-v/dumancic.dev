@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Hanken_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import IntroSplash from "@/components/IntroSplash";
+import FloatingCTA from "@/components/FloatingCTA";
 import { SITE_URL } from "@/lib/seo";
 
 export const viewport: Viewport = {
@@ -66,6 +67,7 @@ export default function RootLayout({
         />
         <IntroSplash />
         {children}
+        <FloatingCTA />
         <Analytics />
       </body>
     </html>

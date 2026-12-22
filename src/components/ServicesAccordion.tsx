@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { Service } from "@/content/site";
+import Link from "next/link";
 
-export function ServicesAccordion({ services }: { services: Service[] }) {
+type Service = { no: string; title: string; desc: string; stack: string[]; href: string };
+
+export function ServicesAccordion({ services, more }: { services: Service[]; more: string }) {
   const [open, setOpen] = useState(0);
 
   return (
@@ -98,6 +100,9 @@ export function ServicesAccordion({ services }: { services: Service[] }) {
                     </span>
                   ))}
                 </div>
+                <Link href={svc.href} className="sv-more-light" tabIndex={isOpen ? 0 : -1}>
+                  {more}<span className="sr-only">: {svc.title}</span> <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </div>
           </div>

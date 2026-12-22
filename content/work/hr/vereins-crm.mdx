@@ -1,0 +1,54 @@
+---
+title: "Vereins-CRM – Program za vođenje njemačkih nogometnih klubova"
+summary: "CRM za njemačke nogometne klubove od Oberlige do 3. lige: članovi, momčad, sponzori, ulaznice s interaktivnom kartom stadiona, financije i AI asistent. Svaki klub dobiva vlastitu demo verziju izrađenu na njegovim stvarnim javnim podacima."
+role: "Osnivač i full-stack developer"
+---
+
+## Pregled
+
+Poluprofesionalni nogometni klubovi u Njemačkoj vode iznenađujuće velik posao: nekoliko tisuća članova, stadion s više tribina i cjenovnih razreda, desetke sponzora, omladinske momčadi od U15 naviše i upravu sastavljenu uglavnom od volontera. U većini klubova sve to živi u Excelu, WhatsApp grupama i nekoliko nepovezanih alata.
+
+Vereins-CRM to spaja u jednu platformu. Način prodaje važan je koliko i proizvod: umjesto opće prezentacije, svaki klub dobiva **vlastitu demo verziju** sa svojim grbom, bojama i stvarnim javnim podacima. To znači stvarnu momčad s brojevima dresova, upravu i trenere, sponzore, stadion s točnim kapacitetom i tribinama, cijene ulaznica, tablicu i raspored.
+
+## Demo verzije
+
+- [Blumenthaler SV](https://blumenthaler-sv-crm.vercel.app): Bremen-Liga
+- [SV Rödinghausen](https://sv-roedinghausen-crm.vercel.app): Regionalliga West
+- [Wormatia Worms](https://wormatia-worms-crm.vercel.app): Oberliga Rheinland-Pfalz/Saar
+- [TuS Koblenz](https://tus-koblenz-crm.vercel.app): Oberliga Rheinland-Pfalz/Saar
+- [TSG Balingen](https://tsg-balingen-crm.vercel.app): Oberliga Baden-Württemberg
+- [SV Meppen](https://sv-meppen-crm.vercel.app): Regionalliga Nord
+- [VfB Oldenburg](https://vfb-oldenburg-crm-taupe.vercel.app): Regionalliga Nord
+- [SC Verl](https://sc-verl-mvp.vercel.app): 3. Liga
+
+Sve su dostupne i s početne stranice proizvoda: [vereins-crm.vercel.app](https://vereins-crm.vercel.app).
+
+## Moja uloga
+
+- **Dizajnirao i izradio cijeli proizvod**, od dizajn sustava („dark industrial editorial”, s osjećajem softvera na razini Bundeslige) do svakog modula
+- **Istražio svaki klub** i njegove javne podatke pretvorio u potpun i dosljedan skup za sve zaslone
+- **Osmislio servisni sloj** zbog kojeg prelazak s probnih podataka na stvarni Express.js backend dira samo funkcije za podatke, bez izmjena komponenti
+- **Uspostavio ponovljiv postupak**: od istraživanja do objavljene demo verzije u bojama kluba prođe nekoliko dana
+- **Izradio početnu stranicu** koja predstavlja proizvod i vodi na sve demo verzije
+
+## Glavne mogućnosti
+
+- **Članovi**: članarine, odjeli, status i rast iz sezone u sezonu
+- **Momčad i sportski ured**: kartice igrača s fotografijama i statistikom, ugovori s upozorenjem na istek, ozljede i učinak, za sve momčadi do omladinskih
+- **Sponzori**: glavni, premium i poslovni partneri s vrijednošću ugovora, trajanjem, obvezama i kontaktima
+- **Ulaznice i stadion**: interaktivna karta sa stvarnim tribinama kluba, cijenama, povlasticama, sezonskim ulaznicama i popunjenošću po utakmici
+- **VIP, fan shop i financije**: prihod po izvorima, plan i ostvarenje te prognoza sezone
+- **Organizacija**: tereni, svlačionice, termini treninga, autobusi za gostovanja i zajednički kalendar
+- **Klupski portal i brend**: interne vijesti, događaji i plan objava u dizajnu kluba
+- **Uloge, zapis promjena i GDPR pregled** za upravu
+- **AI asistent**: pitanja o klubu na običnom njemačkom i samostalni uvidi o sponzorima, ulaznicama i članstvu
+
+## Tehnologije
+
+- **Next.js + TypeScript** (App Router, prikaz na klijentu)
+- **Tailwind CSS** s dizajn sustavom na tokenima, prilagođen svakom klubu
+- **Framer Motion** za animacije i **Recharts** za grafikone
+- **Servisni sloj** s probnim API-jima, spreman za **Express.js** REST backend
+- **Vercel**: zasebna objava za svaki klub
+
+**Uživo:** [vereins-crm.vercel.app](https://vereins-crm.vercel.app)

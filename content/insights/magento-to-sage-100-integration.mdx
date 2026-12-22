@@ -1,0 +1,32 @@
+---
+title: "What a Magento to Sage 100 integration has to get right"
+publishedAt: "2026-12-22"
+summary: "Lessons from connecting a German retailer's Magento 2.4 shop to Sage 100: polling, readable decisions, failure queues and testing before the ERP is available."
+draft: true
+---
+
+A webshop and an ERP both have orders, customers and invoices. They rarely mean the same thing by them. These are the design decisions that mattered in the [Magento 2.4 to Sage 100 middleware](/work/shop-erp-middleware) I built for a retailer in Germany.
+
+## Poll, and remember where you stopped
+
+Magento has no webhooks, so the middleware asks for changes on a schedule. Each flow has its own interval and its own watermark: orders every three minutes, products every fifteen. A backfill for a past date range deliberately leaves the watermark alone, so repairing March doesn't make today's orders wait.
+
+Two copies of the same flow must never run at once. A PostgreSQL advisory lock takes care of that.
+
+## Show the decision, not just the result
+
+Every order shows what the middleware plans to do in Sage and why. When accounting asks why an order got a certain tax scheme, the answer is on the screen instead of in a log file.
+
+## Let nothing sync before its mapping exists
+
+SKUs, tax classes and order statuses are exported to CSV, filled in by the client and imported back. An unmapped value stops that document. It doesn't get a default that somebody discovers months later.
+
+## Plan for failure
+
+Failed documents go to a dead-letter queue with retry, trigger an alert and appear in a daily report. An integration that fails loudly is much cheaper than one that fails quietly.
+
+## Start before the ERP is ready
+
+The client's Sage access took time. Until then everything ran against a simulation with the same interface, which meant the mapping and all decisions were tested before Sage was connected. The project has 400 automated tests, and none of them needs a live shop.
+
+If you're planning something similar, the [ERP integrations page](/services/erp-integrations) explains how such a project runs.

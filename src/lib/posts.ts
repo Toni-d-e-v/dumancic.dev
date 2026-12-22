@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { notFound } from "next/navigation";
+import type { Locale } from "@/i18n/routes";
 
 export type Team = {
   name: string;
@@ -20,7 +21,12 @@ export type Testimonial = {
 export type Metadata = {
   title: string;
   publishedAt: string;
+  /** Stvarni datum zadnje izmjene; prazno ako nije mijenjano. */
+  updatedAt?: string;
+  /** Nacrt: vidljiv samo u razvoju, nikad u buildu ni sitemapu. */
+  draft: boolean;
   summary: string;
+  /** Slika za društvene mreže (jpg/png); na stranici se prikazuju `images`. */
   image?: string;
   images: string[];
   tag?: string;
@@ -56,6 +62,8 @@ function readMDXFile(filePath: string): { metadata: Metadata; content: string } 
   const metadata: Metadata = {
     title: data.title || "",
     publishedAt: data.publishedAt || "",
+    updatedAt: data.updatedAt || "",
+    draft: data.draft === true,
     summary: data.summary || "",
     image: data.image || "",
     images: data.images || [],
@@ -80,17 +88,45 @@ function getMDXData(dir: string): Post[] {
 }
 
 /** Read all posts from a content directory, newest first. */
-export function getPosts(type: "work"): Post[] {
+export type PostType = "work" | "insights";
+
+/**
+ * Prijevod projekta je content/work/<jezik>/<slug>.mdx: samo tekst, a slike,
+ * linkovi, datumi i industrije dolaze iz engleskog izvornika.
+ */
+function translate(post: Post, dir: string): Post {
+  const file = path.join(dir, `${post.slug}.mdx`);
+  if (!fs.existsSync(file)) return post;
+  const { data, content } = matter(fs.readFileSync(file, "utf-8"));
+  const m = post.metadata;
+  return {
+    ...post,
+    content,
+    metadata: {
+      ...m,
+      title: data.title || m.title,
+      summary: data.summary || m.summary,
+      metrics: data.metrics || m.metrics,
+      outcome: data.outcome || m.outcome,
+      testimonial: data.testimonial || m.testimonial,
+      team: m.team.map((t, i) => (i === 0 && data.role ? { ...t, role: data.role } : t)),
+    },
+  };
+}
+
+export function getPosts(type: PostType, locale: Locale = "en"): Post[] {
   const dir = path.join(process.cwd(), "content", type);
-  return getMDXData(dir).sort(
+  const visible = getMDXData(dir).filter((p) => !p.metadata.draft || process.env.NODE_ENV === "development");
+  const posts = locale === "en" ? visible : visible.map((p) => translate(p, path.join(dir, locale)));
+  return posts.sort(
     (a, b) =>
       new Date(b.metadata.publishedAt).getTime() -
       new Date(a.metadata.publishedAt).getTime(),
   );
 }
 
-export function getPost(type: "work", slug: string): Post | undefined {
-  return getPosts(type).find((p) => p.slug === slug);
+export function getPost(type: PostType, slug: string, locale: Locale = "en"): Post | undefined {
+  return getPosts(type, locale).find((p) => p.slug === slug);
 }
 
 /** Number of work/project entries — used for the nav "Work" badge. */

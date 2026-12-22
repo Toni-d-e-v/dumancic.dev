@@ -1,0 +1,38 @@
+---
+title: "Povezivanje web trgovine i ERP-a – Magento 2.4 i Sage 100"
+summary: "Middleware za njemačkog trgovca koji prelazi na Sage 100: prati Magento trgovinu, proizvode, kupce, narudžbe, račune i odobrenja polje po polje pretvara u Sage dokumente, vraća cijene u Sage i cijeli tijek prikazuje u web aplikaciji samo za pregled. 400 testova, red za neuspjele dokumente i dnevni izvještaj. Klijent i podaci su zamućeni."
+role: "Glavni developer"
+metrics:
+  - "Magento 2.4 → Sage 100"
+---
+
+## Pregled
+
+Klijent ima Magento 2.4 web trgovinu i fizičku trgovinu, a poslovanje sa starijeg ERP-a prebacuje na **Sage 100**. Svaka narudžba, račun i kupac iz trgovine mora u Sage stići kao ispravan dokument, s točnim porezom i šifrom artikla, a da ga nitko ne prepisuje.
+
+Magento nema webhookove, pa middleware **redovito provjerava trgovinu**, svaki zapis preslikava polje po polje, slaže Sage dokument i poziva Sage. Dva tijeka idu u suprotnom smjeru: Sage od middlewarea traži trenutne cijene, a otpremnice i brojevi za praćenje vraćaju se u Magento.
+
+*Snimke zaslona su zamućene: klijent, njegovi artikli, narudžbe i iznosi su povjerljivi.*
+
+## Što radi
+
+- **Sedam tijekova**, svaki sa svojim intervalom i oznakom dokle je stigao: proizvodi svakih 15 minuta, narudžbe svake 3 minute, računi i odobrenja svakih 20 sekundi, kupci neposredno prije svoje narudžbe, prodaja s blagajne, cijene na zahtjev iz Sagea i povratne informacije o dostavi
+- **Odluke koje se mogu pročitati**: svaka narudžba prikazuje što će se u Sageu dogoditi i zašto, od web trgovine do Sage broja
+- **Mapiranja** šifri, poreznih klasa i statusa izvoze se u CSV, klijent ih popuni i uveze natrag. Ništa se ne sinkronizira dok mapiranje ne postoji
+- **Greške ne nestaju**: red za neuspjele dokumente s ponovnim pokušajem, upozorenja i dnevni izvještaj na mail
+- **Naredbe za operatere**: probno pokretanje, naknadna obrada po datumima koja ne dira oznaku tijeka, jedan zapis po izboru, pretraga po broju iz trgovine ili Sagea i anonimizirani uzorci podataka
+- **Web aplikacija samo za pregled, na njemačkom**: tijekovi, narudžbe, dokumenti, artikli, kupci, problemi, mapiranja i stanje integracije, bez osobnih podataka u ijednom odgovoru
+
+## Kako je izrađeno
+
+Middleware je Node servis s Postgres bazom za vezu između zapisa, oznake tijekova, zapisnike i red neuspjelih dokumenata. Postgresova advisory brava jamči da se isti tijek nikad ne pokrene dvaput istovremeno. Dok pristup klijentovu Sageu nije bio spreman, sve je radilo na **simulaciji Sagea** s istim sučeljem, pa su mapiranja i sve odluke bili stvarni i testirani prije nego što je Sage postojao. Na strani Sagea radi proširenje po mjeri koje svaki dokument zapisuje Sageovim vlastitim mehanizmom.
+
+Web aplikacija je zaseban Next.js kontejner koji do API-ja middlewarea dolazi samo unutar Docker mreže.
+
+## Tehnologije
+
+- **Node 24** + **TypeScript**, **Fastify**, **Drizzle ORM** na **PostgreSQL-u 16**
+- **Vitest**: 400 testova, bez potrebe za živom trgovinom
+- **Next.js** web aplikacija s **Rechartsom** i **TanStack Tableom**
+- Proširenje za **Sage 100** (.NET Framework 4.8, SData)
+- **Docker** na klijentovu serveru

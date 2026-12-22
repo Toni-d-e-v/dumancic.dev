@@ -1,0 +1,37 @@
+---
+title: "Župa Polog – Website einer katholischen Pfarrei bei Mostar"
+summary: "Die Website der Pfarrei Mariä Geburt in Polog, Diözese Mostar-Duvno: Gottesdienstplan mit der nächsten Messe immer auf der Startseite, wöchentliche Mitteilungen, Nachrichten und Termine, Fotoalben und die Geschichte der Pfarrei. Mit WordPress gebaut, damit das Pfarrbüro sie ohne Entwickler pflegen kann, selbst gehostet in Docker hinter nginx."
+role: "Design und Full-Stack-Entwicklung"
+---
+
+## Überblick
+
+**Župa Polog** ist die Pfarrei Mariä Geburt in Polog, einem Dorf vor den Toren Mostars in der Diözese Mostar-Duvno. Die Gemeindemitglieder kommen meist aus wenigen Gründen: Wann ist die nächste Messe, was steht in den Mitteilungen dieser Woche, und wo sind die Fotos vom letzten Fest?
+
+Genau das steht an erster Stelle. Gepflegt wird die Website im Pfarrbüro, nicht von Entwicklern. Jeder Bestandteil lässt sich daher in WordPress bearbeiten, mit einer eingebauten Anleitung, die eigens dafür geschrieben wurde.
+
+## Was sie kann
+
+- **Gottesdienstplan**: Jede Messe ist ein eigener Eintrag, geordnet nach Tag und Jahreszeit, und die Startseite zeigt immer die **nächste Messe**. An Werktagen ohne feste Zeit steht „laut Pfarrmitteilungen“ statt einer falschen Uhrzeit
+- **Mitteilungen und Nachrichten**: wöchentliche Mitteilungen als normale Beiträge. Nachrichten können ein Datum tragen, in der Terminliste erscheinen und in den Kalender exportiert werden (`.ics`)
+- **Galerie**: Fotoalben nach Aufnahmedatum, eine Suche über Alben und die fünf neuesten auf der Startseite
+- **Geschichte der Pfarrei**: die Gründung 1965, der Bau der Kirche durch das ganze Dorf, alle Pfarrer und Kapläne sowie die Priester und Ordensleute aus Polog
+- **Kontakt** mit Telefonnummern des Pfarrbüros und Karte sowie eine Einstellungsseite für Kontaktdaten, Name und Foto des Pfarrers und das Bild der Startseite
+
+## Wie sie gebaut ist
+
+Eine Regel hat alles geprägt: **Inhalte müssen das Design überleben**. Zehn Jahre Mitteilungen dürfen nicht von einem Theme abhängen. Alle Inhaltstypen, Felder, Blöcke und strukturierten Daten liegen deshalb in einem Must-use-Plugin. Das Theme auf Basis von Blocksy ist nur für die Darstellung zuständig und kann ersetzt werden.
+
+Es gibt keinen Build-Schritt, kein `npm` und keinen Bundler. Die acht eigenen Blöcke (nächste Messe, Gottesdienstplan, Nachrichtenmosaik, Galerie und weitere) sind in reinem PHP registriert, WordPress erzeugt die Bearbeitungsfelder aus ihren Definitionen. Das JavaScript des Themes umfasst rund 120 Zeilen ohne Abhängigkeiten, die Schriften (Fraunces und Inter) sind reduziert und werden lokal ausgeliefert.
+
+Für Suchmaschinen trägt jede Seite **schema.org**-Daten: eine `Church` mit Adresse, Koordinaten, Telefon und Zeiten der Sonntagsmessen, ein `Event` für jede datierte Nachricht und den Seitenpfad, dazu von Hand geschriebene Beschreibungen, Open-Graph-Bilder und eine Sitemap.
+
+## Tech-Stack
+
+- **WordPress** mit einem **Blocksy**-Child-Theme und einem Must-use-Plugin für alle Inhalte
+- **PHP 8.2**, eigene Inhaltstypen und serverseitig gerenderte Blöcke, keine Build-Werkzeuge
+- **MariaDB 11**
+- **Docker Compose** auf einem VPS, hinter **nginx** mit **Let's Encrypt**
+- **The SEO Framework**, eigenes JSON-LD und Backups mit **UpdraftPlus**
+
+**Live:** [zupapolog.com](https://zupapolog.com)

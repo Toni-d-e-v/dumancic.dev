@@ -1,0 +1,42 @@
+---
+title: "radiona – Radni prostor otvorenog koda za agencije"
+summary: "Radni prostor na vlastitom serveru u kojem agencija vodi posao s klijentom od početka do kraja: dokumenti koje tim piše zajedno u stvarnom vremenu, zadaci, praćenje vremena, računi i portal na kojem svaki klijent vidi samo ono što treba. Besplatan, otvorenog koda pod licencom AGPL-3.0, pokreće se jednom naredbom docker compose up."
+role: "Osnivač i full-stack developer"
+metrics:
+  - "Na vlastitom serveru"
+  - "Otvoreni kod"
+---
+
+## Pregled
+
+Agencije jednog klijenta obično rasporede u pet alata: wiki za briefove, ploča sa zadacima, mjerač vremena, program za račune i dijeljeni disk. Klijent pritom dobiva mješavinu PDF-ova u mailu i linkova koje ne bi smio imati. **radiona** cijeli posao stavlja u jedan projekt, od briefa do računa, i radi na serveru same agencije.
+
+Besplatna je za svaku agenciju, bez naplate po korisniku, paketa i probnih razdoblja, a kod je otvoren pod licencom **AGPL-3.0**.
+
+## Što radi
+
+- **Dokumenti uživo**: kursori svih članova na istoj stranici, ugniježđene stranice složene kao u upravitelju datoteka, lijepljenje Markdowna i uvoz iz Notiona ili bilo kojeg uređivača, izvoz u `.md` i blokovi koda s bojama
+- **Portal za klijente koji ne može procuriti**: svaki dokument, zadatak i datoteka ima jednu od četiri razine (privatno, interno, klijent, javno), a server je provjerava pri svakom čitanju, uključujući uređivanje uživo
+- **Zadaci** kao ploča ili popis po projektu, jedan prikaz *Moj posao* za sve projekte i zadaci podijeljeni s klijentom kad treba odobrenje
+- **Od vremena do računa**: štoperica ili upisani sati, cijene po projektu i računi koji se sami popune iz zabilježenog vremena, s porezom, rokom plaćanja i PDF-om u stilu agencije
+- **@spominjanja, pretraga, komentari sa slikama, predlošci** i pet gotovih početnih predložaka (web stranica, vizualni identitet, kampanja, stalna suradnja, uvođenje klijenta)
+- **Vaš brend i vaši podaci**: vaš logo, boja i domena na javnim stranicama, vaš PostgreSQL, vaš disk ili S3 i vaš SMTP
+
+## Kako je izrađeno
+
+Sve je oblikovalo jedno pravilo: **sigurnost je na serveru**. Jedna funkcija `canAccess` odlučuje o svakom čitanju i pisanju, a dijele je web aplikacija i server za suradnju. Matrica testova pokriva svaku ulogu, resurs i radnju. Klijent koji adresom zatraži internu stranicu dobiva isti odgovor kao za stranicu koja ne postoji.
+
+Uređivanje u stvarnom vremenu radi na Yjs-u kroz Hocuspocus server, koji pristup provjerava pri svakom spajanju i nastavlja provjeravati dok je veza otvorena. Svako spremanje čuva CRDT stanje i gotov prikaz, pa javne stranice i pretraga nikad ne diraju dokument koji se upravo uređuje.
+
+## Tehnologije
+
+- **Next.js** (App Router, server actions) + **TypeScript**, strict
+- **BlockNote** na **Yjs-u** sa serverom **Hocuspocus**
+- **PostgreSQL 16** s **Drizzle ORM-om** i pretragom cijelog teksta
+- **Auth.js** i **zod** validacija zajednička klijentu i serveru
+- **Vitest** i **Playwright** za matricu ovlasti i cijele tijekove rada
+- **Docker Compose** za vlastiti server, lokalni disk ili S3/MinIO
+
+Dostupna je i javna demo verzija s primjerom agencije koja se svake noći vraća na početak. Jednim klikom prijavite se kao agencija ili kao njezin klijent.
+
+**Uživo:** [radiona.dumancic.dev](https://radiona.dumancic.dev) · **Demo:** [demo.radiona.dumancic.dev](https://demo.radiona.dumancic.dev)

@@ -1,10 +1,14 @@
 "use client";
 
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { WorkLayout } from "@/content/site";
+import { workText } from "@/content/work";
+import type { Locale } from "@/i18n/routes";
 
 export type WorkItem = {
+  href: string;
   slug: string;
   name: string;
   tagline?: string;
@@ -49,15 +53,20 @@ function bentoSpans(n: number): number[] {
 }
 
 /** Slika cijela, bez rezanja; prazan rub popuni ista slika, zamućena. */
-function Frame({ src, alt, ratio = "16 / 10" }: { src?: string; alt: string; ratio?: string }) {
+function Frame({ src, alt, ratio = "16 / 10", sizes, eager }: { src?: string; alt: string; ratio?: string; sizes: string; eager?: boolean }) {
+  const main = src
+    ? getImageProps({ src, alt, width: 1600, height: 1000, sizes, ...(eager ? { priority: true } : { loading: "lazy" as const }) }).props
+    : undefined;
+  // zamućena pozadina: dovoljna je najmanja veličina
+  const fill = src ? getImageProps({ src, alt: "", width: 32, height: 20, loading: "lazy" }).props : undefined;
   return (
     <div className="wk-frame" style={{ aspectRatio: ratio }}>
-      {src && (
+      {main && fill && (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="wk-frame-fill" src={src} alt="" aria-hidden />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="wk-frame-img" src={src} alt={alt} loading="lazy" />
+          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+          <img {...fill} style={undefined} className="wk-frame-fill" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+          <img {...main} style={undefined} className="wk-frame-img" />
         </>
       )}
     </div>
@@ -74,16 +83,16 @@ function Meta({ item }: { item: WorkItem }) {
   );
 }
 
-function Showcase({ item, flip }: { item: WorkItem; flip: boolean }) {
+function Showcase({ item, flip, eager, cta }: { item: WorkItem; flip: boolean; eager: boolean; cta: string }) {
   return (
-    <Link href={`/work/${item.slug}`} className={`wk-card wk-showcase${flip ? " wk-flip" : ""}`}>
-      <Frame src={item.image} alt={item.name} />
+    <Link href={item.href} className={`wk-card wk-showcase${flip ? " wk-flip" : ""}`}>
+      <Frame src={item.image} alt={item.name} sizes="(min-width: 900px) 640px, 92vw" eager={eager} />
       <div className="wk-showcase-text">
         <Meta item={item} />
         <h3 className="wk-name wk-name-xl">{item.name}</h3>
         {item.tagline && <p className="wk-tagline">{item.tagline}</p>}
         <p className="wk-summary wk-clamp-5">{item.summary}</p>
-        <span className="wk-cta">Read case study</span>
+        <span className="wk-cta">{cta}</span>
       </div>
     </Link>
   );
@@ -91,8 +100,8 @@ function Showcase({ item, flip }: { item: WorkItem; flip: boolean }) {
 
 function BentoCard({ item, span }: { item: WorkItem; span: number }) {
   return (
-    <Link href={`/work/${item.slug}`} className="wk-card wk-bento" style={{ ["--span" as string]: span }}>
-      <Frame src={item.image} alt={item.name} />
+    <Link href={item.href} className="wk-card wk-bento" style={{ ["--span" as string]: span }}>
+      <Frame src={item.image} alt={item.name} sizes={`(min-width: 1000px) ${span * 105}px, (min-width: 700px) 46vw, 92vw`} />
       <div className="wk-body">
         <Meta item={item} />
         <h3 className={`wk-name${span >= 7 ? " wk-name-lg" : ""}`}>{item.name}</h3>
@@ -105,8 +114,8 @@ function BentoCard({ item, span }: { item: WorkItem; span: number }) {
 
 function DenseCard({ item }: { item: WorkItem }) {
   return (
-    <Link href={`/work/${item.slug}`} className="wk-card wk-dense">
-      <Frame src={item.image} alt={item.name} ratio="4 / 3" />
+    <Link href={item.href} className="wk-card wk-dense">
+      <Frame src={item.image} alt={item.name} ratio="4 / 3" sizes="(min-width: 540px) 300px, 92vw" />
       <div className="wk-body wk-body-tight">
         <h3 className="wk-name wk-name-sm">{item.name}</h3>
         {item.tagline && <p className="wk-tagline wk-clamp-2">{item.tagline}</p>}
@@ -118,8 +127,8 @@ function DenseCard({ item }: { item: WorkItem }) {
 
 function ListRow({ item }: { item: WorkItem }) {
   return (
-    <Link href={`/work/${item.slug}`} className="wk-row">
-      <Frame src={item.image} alt={item.name} ratio="16 / 10" />
+    <Link href={item.href} className="wk-row">
+      <Frame src={item.image} alt={item.name} ratio="16 / 10" sizes="(min-width: 760px) 280px, 92vw" />
       <div>
         <h3 className="wk-name">{item.name}</h3>
         {item.tagline && <p className="wk-tagline">{item.tagline}</p>}
@@ -129,7 +138,7 @@ function ListRow({ item }: { item: WorkItem }) {
   );
 }
 
-function Group({ g }: { g: WorkGroup }) {
+function Group({ g, cta }: { g: WorkGroup; cta: string }) {
   const feat = g.layout === "showcase" ? g.items.slice(0, g.featured) : [];
   const rest = g.layout === "showcase" ? g.items.slice(g.featured) : g.items;
 
@@ -143,7 +152,7 @@ function Group({ g }: { g: WorkGroup }) {
       {feat.length > 0 && (
         <div className="wk-showcase-stack">
           {feat.map((it, i) => (
-            <Showcase key={it.slug} item={it} flip={i % 2 === 1} />
+            <Showcase key={it.slug} item={it} flip={i % 2 === 1} eager={i === 0} cta={cta} />
           ))}
         </div>
       )}
@@ -178,7 +187,8 @@ function Group({ g }: { g: WorkGroup }) {
 
 const slugify = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function WorkBrowser({ groups }: { groups: WorkGroup[] }) {
+export function WorkBrowser({ groups, locale }: { groups: WorkGroup[]; locale: Locale }) {
+  const t = workText[locale];
   const [active, setActive] = useState<string>(ALL);
   const [industry, setIndustry] = useState<string>(ALL);
 
@@ -252,31 +262,31 @@ export function WorkBrowser({ groups }: { groups: WorkGroup[] }) {
 
   const shown = active === ALL ? filtered : filtered.filter((g) => g.id === active);
   const tabs = [
-    { id: ALL, label: "All", count: total },
+    { id: ALL, label: t.all, count: total },
     ...groups.map((g) => ({ id: g.id, label: g.label, count: filtered.find((f) => f.id === g.id)?.items.length ?? 0 })),
   ];
 
   return (
     <>
-      <nav className="wk-filter" aria-label="Filter projects by type">
-        {tabs.map((t) => (
+      <nav className="wk-filter" aria-label={t.filterType}>
+        {tabs.map((tab) => (
           <button
-            key={t.id}
+            key={tab.id}
             type="button"
             className="wk-tab"
-            aria-pressed={active === t.id}
-            disabled={t.count === 0 && active !== t.id}
-            onClick={() => choose(t.id)}
+            aria-pressed={active === tab.id}
+            disabled={tab.count === 0 && active !== tab.id}
+            onClick={() => choose(tab.id)}
           >
-            {t.label}
-            <span className="wk-tab-count">{t.count}</span>
+            {tab.label}
+            <span className="wk-tab-count">{tab.count}</span>
           </button>
         ))}
       </nav>
 
       {industries.length > 1 && (
-        <div className="wk-industry" role="group" aria-label="Filter projects by industry">
-          <span className="wk-industry-label">Industry</span>
+        <div className="wk-industry" role="group" aria-label={t.filterIndustry}>
+          <span className="wk-industry-label">{t.industry}</span>
           {industries.map((i) => (
             <button
               key={i.id}
@@ -290,7 +300,7 @@ export function WorkBrowser({ groups }: { groups: WorkGroup[] }) {
           ))}
           {industry !== ALL && (
             <button type="button" className="wk-chip-clear" onClick={() => chooseIndustry(industry)}>
-              Clear
+              {t.clear}
             </button>
           )}
         </div>
@@ -298,12 +308,12 @@ export function WorkBrowser({ groups }: { groups: WorkGroup[] }) {
 
       <div ref={rootRef} key={run} className={`wk-groups wk-anim${phase === "out" ? " is-out" : ""}`}>
         {shown.length ? (
-          shown.map((g) => <Group key={g.id} g={g} />)
+          shown.map((g) => <Group key={g.id} g={g} cta={t.read} />)
         ) : (
           <p className="wk-empty">
-            No {label} projects in this section yet.{" "}
+            {t.empty(label ?? "")}{" "}
             <button type="button" className="wk-chip-clear" onClick={() => choose(ALL)}>
-              Show all sections
+              {t.showAll}
             </button>
           </p>
         )}

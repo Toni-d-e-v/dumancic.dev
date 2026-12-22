@@ -1,22 +1,34 @@
 import type { MetadataRoute } from "next";
-import { getPosts } from "@/lib/posts";
-import { SITE_URL } from "@/lib/seo";
+import { locales, pageKeys, routes, workPath } from "@/i18n/routes";
+import { getPosts, type Post } from "@/lib/posts";
+import { absoluteUrl, languageAlternates, workAlternates } from "@/lib/seo";
 
-const date = (d: string) => (d && !Number.isNaN(Date.parse(d)) ? new Date(d) : undefined);
+const date = (d?: string) => (d && !Number.isNaN(Date.parse(d)) ? new Date(d) : undefined);
+const modified = (p: Post) => date(p.metadata.updatedAt) ?? date(p.metadata.publishedAt);
+const latest = (posts: Post[]) =>
+  posts.map(modified).filter((d): d is Date => !!d).sort((a, b) => +b - +a)[0];
 
+/** lastmod samo tamo gdje postoji stvaran datum u sadržaju. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const work = getPosts("work");
-  const latest = (posts: typeof work) =>
-    posts.map((p) => date(p.metadata.publishedAt)).filter(Boolean).sort((a, b) => +b! - +a!)[0];
+  const insights = getPosts("insights");
 
   return [
-    { url: SITE_URL, lastModified: latest(work), priority: 1 },
-    { url: `${SITE_URL}/about`, priority: 0.8 },
-    { url: `${SITE_URL}/work`, lastModified: latest(work), priority: 0.9 },
-    ...work.map((p) => ({
-      url: `${SITE_URL}/work/${p.slug}`,
-      lastModified: date(p.metadata.publishedAt),
-      priority: 0.8,
-    })),
+    ...pageKeys.flatMap((key) =>
+      locales.map((l) => ({
+        url: absoluteUrl(routes[key][l]),
+        alternates: { languages: languageAlternates(key) },
+      })),
+    ),
+    ...locales.flatMap((l) => [
+      { url: absoluteUrl(workPath(l)), lastModified: latest(work), alternates: { languages: workAlternates() } },
+      ...work.map((p) => ({
+        url: absoluteUrl(workPath(l, p.slug)),
+        lastModified: modified(p),
+        alternates: { languages: workAlternates(p.slug) },
+      })),
+    ]),
+    ...(insights.length ? [{ url: absoluteUrl("/insights"), lastModified: latest(insights) }] : []),
+    ...insights.map((p) => ({ url: absoluteUrl(`/insights/${p.slug}`), lastModified: modified(p) })),
   ];
 }

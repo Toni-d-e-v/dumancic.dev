@@ -1,0 +1,119 @@
+---
+title: "TAPP – QR-Speisekarte, Online-Bestellung und digitale Visitenkarte"
+summary: "SaaS-Plattform, die Speisekarten per QR-Code digitalisiert und Bestellungen direkt am Tisch ermöglicht, mit mehreren Sprachen, Benachrichtigungen in Echtzeit, Auswertungen und eigenem Markendesign für die Gastronomie in Bosnien und Herzegowina."
+role: "Full-Stack-Entwickler und Gründer"
+metrics:
+  - "9 Sprachen für die Speisekarte"
+  - "Keine App für Gäste nötig"
+testimonial:
+  quote: "Die Gäste lieben die Online-Bestellung! Wir warten nicht mehr auf die Kellner, alles kommt direkt in die Küche. Der Umsatz ist um 40 % gestiegen!"
+  name: "Caffe Bar „Stari Grad“"
+  role: "Lokal, das TAPP nutzt"
+---
+
+## Überblick
+
+TAPP ist eine moderne SaaS-Plattform, mit der Cafés, Restaurants, Hotels und Bars ihre Speisekarten digitalisieren und kontaktlose Bestellungen einführen. Gäste scannen den QR-Code am Tisch, sehen sofort die ganze Karte in ihrer Sprache auf dem Handy und bestellen direkt, ohne Druck, ohne Kontakt, ohne App. Die Bestellung erscheint sofort mit Signalton auf Tablet oder Laptop des Lokals. Das beschleunigt die Abläufe und verbessert das Erlebnis der Gäste.
+
+## Meine Rolle
+
+- **Entwicklung des gesamten Systems**, von der Datenbankarchitektur bis zur Oberfläche
+- **Mandantenfähiges SaaS-Modell** mit drei Tarifen (Free, Starter, Pro)
+- **Bestellsystem in Echtzeit** mit Tischerkennung, Benachrichtigungen und Anbindung der Küche
+- **Umfassendes Dashboard** für Speisekarten, Bestellungen, Links, QR-Codes und Auswertungen
+- **Auswertung in Echtzeit** für QR-Scans, Aufrufe der Karte, Bestellungen und Umsatz
+- **Automatische Mehrsprachigkeit** (Bosnisch, Englisch, Deutsch, Kroatisch, Serbisch, Italienisch, Französisch, Spanisch, Türkisch)
+- **Marke und UX**, zugeschnitten auf den Balkan-Markt
+
+## Wichtigste Funktionen
+
+### Bestellsystem
+
+- **Bestellung am Tisch**: Gäste scannen den QR-Code und sehen automatisch ihre Tischnummer
+- **Benachrichtigung in Echtzeit**: Signalton auf Tablet oder Laptop bei jeder Bestellung
+- **Kellner rufen** für Service oder Rechnung
+- **Individuelle Bestellung**: Beilagen, Sonderwünsche und Notizen
+- **Bestellung in mehreren Sprachen**: Touristen bestellen ohne Missverständnisse in ihrer Sprache
+- **Bestellübersicht**, die alle eingehenden Bestellungen in Echtzeit zeigt
+- **Weniger Fehler**: Digitale Bestellungen vermeiden Missverständnisse
+
+### Digitale Speisekarte
+
+- **Speisekarte per QR-Code**, sofort nach dem Scannen verfügbar
+- **Baukasten für die Startseite** mit allen Links (Instagram, Google Maps, Reservierung)
+- **Sofortige Änderungen**: Neue Preise und Gerichte sind gleich online, ohne Nachdruck
+- **Eigene Marke**: Logo, Farben und entfernbarer TAPP-Hinweis
+- **Fotos der Gerichte** in hoher Qualität, die den Verkauf um über 40 % steigern
+- **Für Smartphones gestaltet** und optimiert
+
+### Auswertungen
+
+- **Live-Auswertung**: Scans, beliebte Gerichte und Stoßzeiten
+- **Bestellungen**: meistbestellte Gerichte, Umsatz und Kennzahlen
+- **Dashboard in Echtzeit**, das alles zeigt, während es passiert
+- **Umsatzberichte** mit Verkaufsdaten und Trends
+
+## Tech-Stack
+
+**Frontend:**
+- Next.js 16 (React 18)
+- TypeScript
+- Tailwind CSS + Radix UI
+- TanStack Query (React Query)
+- React Hook Form + Zod
+- QRCode.react für QR-Codes
+- Recharts für Diagramme
+- WebSocket für Benachrichtigungen in Echtzeit
+
+**Backend:**
+- Node.js + Express.js
+- TypeScript
+- MongoDB + Mongoose
+- Socket.io für Bestellungen in Echtzeit
+- JWT-Anmeldung + bcrypt
+- AWS S3 für Bilder
+- Sharp zur Bildoptimierung
+- Express Validator
+- Push-Benachrichtigungen
+
+**DevOps und Werkzeuge:**
+- Vercel (Frontend)
+- Railway/DigitalOcean (Backend)
+- MongoDB Atlas
+- Git
+
+## Gelöste Herausforderungen
+
+1. **Keine Druckkosten mehr**: Preisänderungen erfordern keinen Nachdruck der Karte
+2. **Schnellere Bestellung**: Gäste bestellen direkt, ohne auf Kellner zu warten, was den Umsatz um über 40 % steigert
+3. **Keine Bestellfehler**: keine Missverständnisse zwischen Gästen und Küche
+4. **Sprachbarrieren**: Automatische Übersetzung erleichtert internationalen Gästen die Bestellung
+5. **Küche in Echtzeit**: Bestellungen treffen sofort mit Signalton ein, der Service wird schneller
+6. **Entlastetes Personal**: Kellner kümmern sich um die Gäste statt um das Notieren
+7. **Für Mobilgeräte gebaut**: gestaltet für die Nutzung in der Gastronomie
+8. **Lokale Zahlung**: Preise und Zahlungsarten für den Balkan-Markt
+
+## Technische Höhepunkte
+
+- **WebSocket-Architektur** für sofortige Zustellung von Bestellungen und Benachrichtigungen
+- **Tischerkennung** automatisch aus dem QR-Scan
+- **Mandantenfähige Architektur** mit getrennten Daten und rollenbasiertem Zugriff
+- **Auswertung in Echtzeit**, die täglich Tausende Ereignisse verarbeitet
+- **Push-Benachrichtigungen** mit Signalton bei neuen Bestellungen
+- **Bildverarbeitung** mit Sharp, Komprimierung und Auslieferung über ein CDN
+- **Für Suchmaschinen optimierte Seiten** mit eigener Adresse je Lokal
+- **Responsive Verwaltung** mit Drag-and-drop für die Karte und Live-Bestellungen
+- **Sichere Anmeldung** mit JWT und Token-Erneuerung
+
+## Wirkung und Ergebnisse
+
+Stimmen bosnischer Lokale, die TAPP nutzen:
+- **Caffe Bar „Stari Grad“**: *„Die Gäste lieben die Online-Bestellung! Wir warten nicht mehr auf die Kellner, alles kommt direkt in die Küche. Der Umsatz ist um 40 % gestiegen!“*
+- **Restoran „Kod Emira“**: *„Touristen bestellen am einfachsten, weil sie die Karte in ihrer Sprache sehen. Das Bestellsystem verändert alles, keine Fehler mehr!“*
+- **Boutique Hotel „Vista“**: *„Sieht professionell aus und ist einfach zu bedienen. Gäste bestellen problemlos, und wir haben alles im Griff!“*
+
+TAPP deckt einen echten Bedarf der Gastronomie auf dem Balkan, wo die Digitalisierung nur langsam vorankommt. Eine bezahlbare, einfache Plattform in den Landessprachen, mit kontaktloser Bestellung und Zahlung, hilft kleinen Betrieben, mit internationalen Standards mitzuhalten und ihre Eigenart zu bewahren.
+
+Die Plattform zeigt, wie durchdachtes Produktdesign und Marktkenntnis echten Nutzen schaffen: geringere Kosten, weniger Bestellfehler, zufriedenere Gäste und bis zu 40 % mehr Umsatz für lokale Betriebe.
+
+**Plattform live:** [tapp.dumancic.dev](https://tapp.dumancic.dev/)

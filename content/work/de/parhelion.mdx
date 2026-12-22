@@ -1,0 +1,34 @@
+---
+title: "Parhelion – Eine eigene Solana-kompatible Chain mit einem Befehl"
+summary: "Eine souveräne SVM-Chain in Rust, Open Source: `par new mychain --token IRON` erstellt eine Chain mit eigenem Gas-Token, und die normale Solana CLI, Anchor und web3.js arbeiten unverändert damit. Optional wird der Zustand auf Solana verankert. Rund 3.000 bis 5.000 gut lesbare Zeilen und ein Buch mit 11 Kapiteln, geschrieben aus dem Code."
+role: "Autor"
+---
+
+## Überblick
+
+Ein *Parhelion* (Nebensonne) ist die kleinere Scheinsonne, die neben der echten erscheint. **Parhelion** überträgt diese Idee auf Blockchains: Ihre eigene kleine Chain, die neben Solana leuchtet.
+
+Gedacht ist sie für Fälle, in denen *die Chain selbst* das Produkt ist: für Hackathon-Teams, Spieleentwickler, Studierende und Communitys, die eine eigene Chain auf einem VPS für 5 Dollar betreiben möchten. Wer eine Anwendung für das Solana-Mainnet testet, ist mit `solana-test-validator` weiterhin besser bedient, und das steht auch gleich am Anfang der README.
+
+## Was es kann
+
+- **Ein Befehl bis zur laufenden Chain**: `par new mychain --token IRON --supply 1000000000`, danach `par start`. Alle 400 ms entsteht ein Block, und der Gas-Token gehört Ihnen
+- **Solana-Werkzeuge ohne Anpassung**: die JSON-RPC-Schnittstelle, die `solana` CLI, Anchor und web3.js tatsächlich nutzen. Airdrops, Überweisungen, `solana program deploy` und `anchor deploy` funktionieren
+- **Echte BPF-Programme**, ausgeführt vom Crate `solana-svm`, das auch im Solana-Mainnet arbeitet
+- **Auf Solana verankert**: Ein optionales Anchor-Programm auf Devnet oder Mainnet speichert die State Roots der Chain, `par verify` prüft sie
+- **Ein Demo-Skript von 90 Sekunden**, das zwei Chains startet, ein Programm bereitstellt, eine Chain auf der anderen verankert und alles prüft
+
+## Wie es gebaut ist
+
+Ein einzelner, transparenter Sequencer, also die Architektur, mit der jedes große Rollup gestartet ist. Das Vertrauensmodell ist im Whitepaper offen beschrieben. Der Code ist bewusst klein (rund 3.000 bis 5.000 Zeilen in sechs Crates) und dient damit auch als minimale Referenz für eine SVM-Chain: Blockformat, Speicherung, RPC und Verankerung haben jeweils eine eigene Spezifikation.
+
+In v0.1.0 sind alle sieben Phasen der Roadmap abgeschlossen und mit unveränderter solana-cli, Anchor und web3.js geprüft, ergänzt durch Tests mit Angriffsszenarien. Parhelion ist der Nachfolger von redstone-rs, einer Proof-of-Stake-L1, die ich 2021 und 2022 mit 14 gebaut habe. Das Entscheidungsprotokoll hält fest, welche Fehlerklassen diesmal gezielt behoben wurden.
+
+## Tech-Stack
+
+- **Rust**, sechs Crates, Ausführung mit `solana-svm`
+- Speicherung mit **sled**, Kodierung mit **borsh**
+- **Anchor**-Programm zur Verankerung auf Solana
+- **Next.js**-Website mit Buch, Beiträgen und FAQ
+
+**Quellcode:** [github.com/Toni-d-e-v/parhelion](https://github.com/Toni-d-e-v/parhelion) · MIT

@@ -1,0 +1,34 @@
+---
+title: "Parhelion – Vlastiti blockchain kompatibilan sa Solanom u jednoj naredbi"
+summary: "Suvereni SVM blockchain otvorenog koda u Rustu: `par new mychain --token IRON` stvara mrežu s vlastitim gas tokenom, a standardni Solana CLI, Anchor i web3.js rade s njom bez izmjena. Uz opcionalno sidrenje stanja na Solanu, oko 3.000 do 5.000 čitljivih linija koda i knjigu od 11 poglavlja napisanu iz samog koda."
+role: "Autor"
+---
+
+## Pregled
+
+*Parhelion* (pasunce) je manji, prividni odsjaj koji se pojavi uz pravo Sunce. **Parhelion** je ista zamisao za blockchain: vaša mala mreža koja sja uz Solanu.
+
+Namijenjen je slučajevima kad je *sama mreža* proizvod: hackathon timovima, autorima igara, studentima i zajednicama koje žele svoj blockchain na VPS-u od 5 dolara. Ako testirate aplikaciju za Solana mainnet, `solana-test-validator` je i dalje pravi alat, i README to kaže odmah na početku.
+
+## Što radi
+
+- **Jedna naredba do mreže koja radi**: `par new mychain --token IRON --supply 1000000000`, zatim `par start`. Blok stiže svakih 400 ms, a gas token je vaš
+- **Solana alati bez izmjena**: JSON-RPC pozivi koje `solana` CLI, Anchor i web3.js stvarno koriste. Rade airdropovi, prijenosi, `solana program deploy` i `anchor deploy`
+- **Pravi BPF programi**, koje izvršava paket `solana-svm`, isti izvršitelj koji pokreće Solana mainnet
+- **Usidren na Solanu**: opcionalni Anchor program na devnetu ili mainnetu čuva korijene stanja, a `par verify` ih provjerava
+- **Demo skripta od 90 sekundi** koja pokrene dvije mreže, objavi program, usidri jednu na drugu i sve provjeri
+
+## Kako je izrađeno
+
+Jedan transparentan sequencer, arhitektura s kojom je krenuo svaki veći rollup, uz model povjerenja otvoreno opisan u whitepaperu. Kod je namjerno malen (oko 3.000 do 5.000 linija u šest paketa), pa služi i kao minimalan referentni primjer SVM mreže: format bloka, pohrana, RPC i sidrenje imaju svaki svoju specifikaciju.
+
+U verziji v0.1.0 dovršeno je svih sedam faza plana, provjereno sa standardnim solana-cli, Anchorom i web3.js, uz testove koji oponašaju napade. Parhelion je nasljednik redstone-rs, proof-of-stake L1 mreže koju sam izradio 2021. i 2022., s 14 godina. Dnevnik odluka bilježi koje su vrste grešaka ovaj put namjerno riješene.
+
+## Tehnologije
+
+- **Rust**, šest paketa, izvršitelj `solana-svm`
+- Pohrana **sled**, kodiranje **borsh**
+- **Anchor** program za sidrenje na Solani
+- **Next.js** stranica s knjigom, objavama i čestim pitanjima
+
+**Izvorni kod:** [github.com/Toni-d-e-v/parhelion](https://github.com/Toni-d-e-v/parhelion) · MIT

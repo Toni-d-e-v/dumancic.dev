@@ -1,0 +1,66 @@
+---
+title: "CrypTap – Kripto plaćanja bez posrednika koji drži novac"
+summary: "Projekt na koji sam najponosniji: cjelovita non-custodial platforma za kripto plaćanja. Pametni ugovori na 7 EVM mreža i Solani, POS za prodajna mjesta s vlastitim hardverskim terminalom, naplata za web trgovine, dodaci za WooCommerce i Shopify te sučelja za trgovce, vlasnika i administraciju. CrypTap nikad ne drži, ne potpisuje i ne prenosi novac trgovca, a svaki sloj izradio sam sam."
+role: "Arhitekt i full-stack developer (ugovori, firmware, frontend, backend)"
+metrics:
+  - "7 EVM mreža + Solana"
+  - "Non-custodial"
+  - "Hardverski POS terminal"
+---
+
+## Pregled
+
+**CrypTap** je cjelovita platforma za kripto plaćanja u stvarnim poslovima: kafićima, trgovinama i web shopovima koji žele primati kripto, a da novac ne predaju posredniku. Većina pružatelja takvih usluga zapravo je kripto banka. Prime novac na svoje ime, čuvaju ga i trgovcu ga isplate kasnije. CrypTap počiva na suprotnom načelu i cijela arhitektura brani jedno pravilo:
+
+> **CrypTap nikad ne drži, ne potpisuje i ne prenosi novac trgovca.** Sve što dira novac događa se kod korisnika i na blockchainu. Backend samo prati namjere plaćanja i provjerava njihov status.
+
+Nema dijela platforme koji nisam izradio: EVM ugovori, Solana program, POS, stranica za plaćanje, hardverski terminal i njegov firmware, rješenje za web trgovine, dodaci i SDK, sučelja, administracija i backend.
+
+## Temelj na blockchainu
+
+### EVM: 7 mreža
+
+Radi na mrežama **Polygon, Ethereum, BSC, Arbitrum, Optimism, Avalanche i Base**. Svako plaćanje dobiva vlastiti račun na blockchainu, izrađen štedljivim obrascem ugovora koji trošak drži na djeliću cijene pune objave. Adresa za uplatu poznata je *prije* nego što išta dospije na blockchain, pa kupac QR kod vidi odmah. Podržani su izvorni novčići i ERC-20 tokeni (USDC, USDT, DAI…).
+
+### Solana
+
+Izvorni **Anchor (Rust) program** s podrškom za SOL i SPL tokene i istim praćenjem namjera kao na EVM-u. Nije most ni omotač, nego ravnopravan drugi skup ugovora.
+
+## Na prodajnom mjestu: POS i hardver
+
+- **POS za trgovce**: web aplikacija koja radi potpuno u pregledniku. Izrađuje račun na blockchainu, uživo prikazuje status plaćanja te rješava napojnice, porez i preračun u valutu po trenutnom tečaju. Naplata, otkazivanje i povrat obavljaju se iz preglednika, ključem samog trgovca
+- **Uređaj CrypTap**: hardverski terminal koji se uparuje s POS-om, pa ključ trgovca nije ni u pregledniku ni na CrypTapovoj infrastrukturi. To je razlika između demonstracije i nečega s čime se stvarno može raditi
+- **Stranica za plaćanje**: QR kod s odbrojavanjem, otvaranje novčanika izravno s mobitela, potvrda uživo i slanje računa na daljinu. Predviđeni su i rubni slučajevi (novac primljen, ali još nije raspodijeljen), pa nijedna uplata ne ostane zaglavljena
+
+## Web trgovine: naplata bez povjerenja i bez infrastrukture trgovca
+
+U web trgovini nitko ne stoji za blagajnom s ključem kad kupac plati u tri ujutro. **CrypTap Commerce** to rješava bez preuzimanja novca:
+
+- **Naplata bez povjerenja**: svako plaćanje na blockchainu je vezano za vlastite parametre, pa naplatu može pokrenuti bilo tko, bez **potpisa, potvrda i povjerenja**, a napadač time ne dobiva ništa
+- **Spremnik za naknade**: trgovac iz sučelja unaprijed uplaćuje naknade za svoje naplate, vezane za njegovu adresu za isplatu, i samo ih on može povući
+- **Keeper**: bot koji pronalazi plaćene narudžbe i pokreće naplatu na EVM-u i Solani. Ne drži ključeve ni novac, a njegov rad vidi se u sučelju vlasnika
+- **Gotova stranica za plaćanje i REST API**: API ključevi za povezivanje sustava, izrada plaćanja otporna na ponavljanje i **webhookovi potpisani HMAC-om**, pa trgovina odmah zna da je uplata stigla
+- **Integracije**: dodaci za **WooCommerce** i **Shopify** te SDK **`commerce-js`** za trgovine po mjeri
+
+## Upravljanje
+
+- **Sučelje vlasnika**: analitika prihoda, uređaji, novčanici za isplatu, povijest transakcija, razine naknada i rad keepera
+- **Administracija**: trgovci, korisnici, transakcije, zapisi i nadzor web trgovina
+- **Backend**: Flask + SQLAlchemy. Prima i sprema namjere plaćanja te ih neovisno provjerava na blockchainu. Može *vidjeti* sve, a *dirati* ništa: namjerno nema ključeve ni pristup novcu
+
+## Sigurnost u jednom dahu
+
+Potpisivanje uvijek kod korisnika, ključ izdvojen u hardver za prodajna mjesta, naplata u kojoj su pogrešni ulazi bezvrijedni, a ne samo zabranjeni, i backend koji samo čita blockchain.
+
+## Tehnologije
+
+- **Solidity (Foundry)**: ugovori za račune i naplatu na 7 EVM mreža
+- **Anchor / Rust**: Solana program za račune (SOL i SPL)
+- **Next.js + TypeScript**: POS, stranica za plaćanje, naplata za web trgovine, sučelje vlasnika i administracija
+- **Flask + SQLAlchemy**: praćenje namjera, provjera na blockchainu i keeper
+- **Firmware**: hardverski terminal za plaćanje
+- **ethers.js / @solana/web3.js**: sva komunikacija s mrežama, u pregledniku
+
+Kriptografija, hardver, pametni ugovori, dodaci i klasičan web development: jedna osoba, jedna povezana platforma. Na ovaj projekt pokažem kad me netko pita što mogu izraditi.
+
+*Detalji izvedbe ugovora i hardvera u vlasništvu su projekta i ovdje su namjerno izostavljeni.*

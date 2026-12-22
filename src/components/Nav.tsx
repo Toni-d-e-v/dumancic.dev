@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MobileMenu } from "./MobileMenu";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { calendarLink } from "@/content/site";
+import { ui } from "@/content/ui";
+import { routes, workPath, type Locale, type LocalePaths, type PageKey } from "@/i18n/routes";
 
 const linkStyle: React.CSSProperties = {
   color: "#EDEAE5",
@@ -29,7 +32,23 @@ const badgeStyle: React.CSSProperties = {
   verticalAlign: "middle",
 };
 
-export function Nav({ workCount = 0 }: { workCount?: number }) {
+/** Poveznice izbornika, iste na desktopu i mobitelu. */
+export function navLinks(locale: Locale) {
+  const t = ui[locale].nav;
+  const home = routes.home[locale];
+  return [
+    { href: routes.services[locale], label: t.services },
+    { href: workPath(locale), label: t.work, work: true },
+    { href: routes.about[locale], label: t.about },
+    { href: `${home}#awards`, label: t.awards, section: true },
+    { href: `${home}#process`, label: t.process, section: true },
+    { href: `${home}#faq`, label: t.faq, section: true },
+    { href: routes.contact[locale], label: t.contact },
+  ];
+}
+
+export function Nav({ workCount = 0, locale = "en", page, paths }: { workCount?: number; locale?: Locale; page?: PageKey; paths?: LocalePaths }) {
+  const t = ui[locale].nav;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -45,7 +64,7 @@ export function Nav({ workCount = 0 }: { workCount?: number }) {
         {/* left: logo (balanced flex so center group is truly centered) */}
         <div style={{ flex: "1 1 0", display: "flex", justifyContent: "flex-start", minWidth: 0 }}>
           <Link
-            href="/#top"
+            href={routes.home[locale]}
             style={{ display: "flex", alignItems: "center", textDecoration: "none", color: "#fff" }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -56,39 +75,23 @@ export function Nav({ workCount = 0 }: { workCount?: number }) {
         {/* center: links */}
         <div
           className="dd-nav-links"
-          style={{ alignItems: "center", justifyContent: "center", gap: 28, flex: "0 0 auto" }}
+          style={{ alignItems: "center", justifyContent: "center", flex: "0 0 auto" }}
         >
-          <Link href="/#awards" style={linkStyle} className="dd-link-hover-light">
-            Awards
-          </Link>
-          <Link href="/#services" style={linkStyle} className="dd-link-hover-light">
-            Services
-          </Link>
-          <Link href="/work" style={linkStyle} className="dd-link-hover-light">
-            <span style={{ display: "inline-flex", alignItems: "center" }}>
-              Work
-              {workCount > 0 && <span style={badgeStyle}>{workCount}</span>}
-            </span>
-          </Link>
-          <Link href="/about" style={linkStyle} className="dd-link-hover-light">
-            About
-          </Link>
-          <Link href="/#process" style={linkStyle} className="dd-link-hover-light">
-            Process
-          </Link>
-          <Link href="/#words" style={linkStyle} className="dd-link-hover-light">
-            Words
-          </Link>
-          <Link href="/#faq" style={linkStyle} className="dd-link-hover-light">
-            FAQ
-          </Link>
-          <Link href="/#contact" style={linkStyle} className="dd-link-hover-light">
-            Contact
-          </Link>
+          {navLinks(locale).map((l) => (
+            <Link key={l.href} href={l.href} style={linkStyle} className={`dd-link-hover-light${l.section ? " dd-nav-section" : ""}`}>
+              <span style={{ display: "inline-flex", alignItems: "center" }}>
+                {l.label}
+                {l.work && workCount > 0 && <span style={badgeStyle}>{workCount}</span>}
+              </span>
+            </Link>
+          ))}
         </div>
 
         {/* right: actions (balanced flex) */}
         <div style={{ flex: "1 1 0", display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 12 }}>
+          <div className="dd-lang-desktop">
+            <LanguageSwitcher locale={locale} page={page} paths={paths} label={t.language} />
+          </div>
           <a
             href={calendarLink}
             target="_blank"
@@ -108,9 +111,9 @@ export function Nav({ workCount = 0 }: { workCount?: number }) {
                 "inset 0 1px 0 rgba(255,255,255,0.4), 0 6px 16px -8px rgba(232,80,46,0.8)",
             }}
           >
-            Schedule a call
+            {t.call}
           </a>
-          <MobileMenu workCount={workCount} />
+          <MobileMenu workCount={workCount} locale={locale} page={page} paths={paths} links={navLinks(locale)} />
         </div>
       </nav>
     </div>

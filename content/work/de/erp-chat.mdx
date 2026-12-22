@@ -1,0 +1,36 @@
+---
+title: "ERP Chat – Fragen an Sage 100 in normaler Sprache"
+summary: "Eine Windows-Anwendung, die Fragen zu einer Sage-100-Datenbank auf Deutsch oder Englisch beantwortet. Sie erzeugt SQL, prüft es als einzelne, nur lesende Abfrage gegen eine Liste erlaubter Tabellen, führt es mit einem reinen Lesekonto aus und zeigt das SQL immer neben der Antwort. Für einen Kunden entwickelt, Daten sind unkenntlich gemacht."
+role: "Full-Stack-Entwickler"
+metrics:
+  - "Nur Lesezugriff, by Design"
+  - "Deutsch und Englisch"
+---
+
+## Überblick
+
+Die Daten in einem ERP sind nur so nützlich wie die Person, die SQL dafür schreiben kann. Für die meisten, die eine Antwort brauchen, etwa *welche Kunden dieses Jahr am meisten gekauft haben* oder *welche Artikel unter dem Mindestbestand liegen*, ist diese Person jemand anderes.
+
+**ERP Chat** lässt sie einfach auf Deutsch oder Englisch fragen. Zur Antwort gehört das SQL, aus dem sie entstanden ist. Sie lässt sich also überprüfen, und nichts, was ausgeführt wird, kann auch nur eine Zeile ändern.
+
+*Die Abbildung ist unkenntlich gemacht: Datenbank und Zahlen des Kunden sind vertraulich.*
+
+## Was es kann
+
+- **Fragen auf Deutsch oder Englisch**, Antwort als Tabelle oder Diagramm
+- **Jede Antwort zeigt ihr SQL**, mit CSV-Export
+- **Sicherheitsprüfung vor jeder Abfrage**: eine Anweisung, nur `SELECT`, nur erlaubte Tabellen, Zeilen- und Zeitlimit, Datenbankkonto mit reinem Lesezugriff
+- **Selbstkorrektur**: Lehnt die Prüfung eine Abfrage ab, erhält das Modell den Grund und versucht es erneut
+- **Verlauf und Prüfprotokoll** aller Fragen und Abfragen, lokal gespeichert
+- **Zugangsdaten bleiben auf dem Rechner**, verschlüsselt im Windows Credential Manager
+
+## Wie es gebaut ist
+
+Eine Electron-Anwendung ohne separates Backend: Der Hauptprozess steuert Schemakontext, SQL-Erzeugung, Prüfung, Ausführung und Aufbereitung der Ergebnisse. Die Erzeugung läuft derzeit auf einem gehosteten Modellserver. Der lokale Weg mit einem GGUF-Modell bleibt im Code, bis er auf gewöhnlichen Büro-PCs schnell genug ist. Bevor etwas die Datenbank erreicht, durchläuft das SQL einen T-SQL-Parser.
+
+## Tech-Stack
+
+- **Electron** + **electron-vite**, **React** + **TypeScript**, **Recharts**
+- **node-sql-parser** (T-SQL), **mssql** mit reinem Lesekonto
+- **better-sqlite3** für den Verlauf, **keytar** + **safeStorage** (DPAPI) für Zugangsdaten
+- **electron-builder**, NSIS-Installer für Windows 10/11

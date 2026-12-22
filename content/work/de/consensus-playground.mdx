@@ -1,0 +1,31 @@
+---
+title: "Consensus Playground – Ein Oszilloskop für Blockchain-Konsens"
+summary: "Ein interaktives Labor im Browser, das zeigt, wie sich Blockchains auf eine Reihenfolge einigen: Latenz einbauen, das Netz teilen, Angreifer starten und Reihenfolge, Forks und Finalität live beobachten. Jeder Lauf ist eine deterministische Simulation, die sich als Link teilen und exakt wiederholen lässt."
+role: "Autor"
+---
+
+## Überblick
+
+Konsens wird meist mit Diagrammen erklärt, in denen nie etwas schiefgeht. **Consensus Playground** macht das Gegenteil: Sie bekommen die Regler und dürfen Dinge kaputt machen. Fügen Sie Latenz hinzu, verlieren Sie Nachrichten, teilen Sie das Netz, schalten Sie einen Angreifer ein und sehen Sie, wie jeder Algorithmus reagiert.
+
+Es gibt kein Backend. Jeder „Knoten“ wird im Browser simuliert, und zwar deterministisch: Derselbe Seed erzählt jedes Mal dieselbe Geschichte.
+
+## Was es kann
+
+- **Exponat 1, Zeit und Reihenfolge** (verfügbar): warum es zwischen Maschinen kein „gleichzeitig“ gibt. Snapshots nach Uhrzeit gegen Snapshots nach Quorum, abweichende Uhren pro Knoten und der Angriff **Forge the past**, bei dem ein Knoten Transaktionen in bereits geschlossene Snapshots zurückdatiert
+- **Chaos-Regler**: Latenz, Jitter, Nachrichtenverlust, Netzteilungen, Anteil der Angreifer, Uhrenabweichung, Snapshot-Länge, Seed und Tempo, alles während des Laufs veränderbar
+- **Ein Ereignisprotokoll**, das in einfacher Sprache erzählt, was gerade passiert ist, und eine Liste dessen, was die Simulation vereinfacht
+- **Teilbare Wiederholungen**: Die URL enthält Seed und alle Befehle, ein Link reproduziert also genau denselben Lauf
+- Als Nächstes: Fork-Kriege (Proof of Work), BFT-Abstimmungsrunden, DAG-Snapshots und die Uhr von Solana
+
+## Wie es gebaut ist
+
+Eine einzige Simulations-Engine ohne Framework: kein React, kein DOM, keine echte Uhr und kein `Math.random`. Jedes Exponat ist eine Konfiguration dieser Engine mit eigener Darstellung. Lint-Regeln sichern die Reinheit der Engine, ein Determinismus-Test prüft, ob Wiederholungen übereinstimmen. Der Zufall stammt aus einem mulberry32-Generator mit festem Seed, eine Tick-Schleife spielt die Befehle ab.
+
+## Tech-Stack
+
+- **React 18** + **TypeScript** (strict) + **Vite** + **Tailwind**
+- **Vitest**, eigene ESLint-Reinheitsregeln, Determinismus-Test
+- Statische Auslieferung über **GitHub Pages** per CI
+
+**Live:** [toni-d-e-v.github.io/consensus-playground](https://toni-d-e-v.github.io/consensus-playground/)

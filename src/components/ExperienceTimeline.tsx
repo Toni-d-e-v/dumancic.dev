@@ -106,11 +106,11 @@ export function ExperienceTimeline({
               <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.01em", margin: 0 }}>
                 {exp.company}
               </h2>
-              <span style={{ fontFamily: mono, fontSize: 13, color: "#A7A299" }}>
+              <span style={{ fontFamily: mono, fontSize: 13, color: "#6E6A64" }}>
                 {exp.timeframe}
               </span>
             </div>
-            <div style={{ color: "var(--accent)", fontWeight: 600, fontSize: 15, marginBottom: 16 }}>
+            <div style={{ color: "#BE3219", fontWeight: 600, fontSize: 15, marginBottom: 16 }}>
               {exp.role}
             </div>
             <ul style={{ margin: 0, paddingLeft: 20, color: "#3A3833", fontSize: 16, lineHeight: 1.65 }}>

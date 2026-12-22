@@ -1,0 +1,36 @@
+---
+title: "ERP Chat – Pitajte Sage 100 običnim jezikom"
+summary: "Windows aplikacija koja na njemačkom ili engleskom odgovara na pitanja o bazi Sage 100 ERP-a. Generira SQL, provjerava da je riječ o jednom upitu koji samo čita dopuštene tablice, izvršava ga računom bez prava pisanja i uz odgovor uvijek prikaže SQL. Izrađena za klijenta, podaci su zamućeni."
+role: "Full-stack developer"
+metrics:
+  - "Samo čitanje, po dizajnu"
+  - "Njemački i engleski"
+---
+
+## Pregled
+
+Podaci u ERP-u vrijede onoliko koliko i osoba koja zna napisati SQL upit. Većini ljudi kojima treba odgovor, na primjer *koji su kupci ove godine najviše kupili* ili *koji su artikli ispod minimalne zalihe*, ta je osoba netko drugi.
+
+**ERP Chat** im omogućuje da pitaju običnim njemačkim ili engleskim. Uz odgovor dobiju i SQL kojim je nastao, pa ga mogu provjeriti, a ništa što se izvrši ne može promijeniti nijedan redak.
+
+*Ilustracija je zamućena: baza i brojke klijenta su povjerljive.*
+
+## Što radi
+
+- **Pitanja na njemačkom ili engleskom**, odgovor kao tablica ili grafikon
+- **Svaki odgovor prikazuje svoj SQL**, uz izvoz u CSV
+- **Sigurnosna provjera prije svakog upita**: jedna naredba, samo `SELECT`, samo dopuštene tablice, ograničenje redaka i vremena, račun bez prava pisanja
+- **Samostalno ispravljanje**: kad provjera odbije upit, model dobije razlog i pokuša ponovno
+- **Povijest i trag** svakog pitanja i upita, spremljeni lokalno
+- **Pristupni podaci ostaju na računalu**, šifrirani u Windows Credential Manageru
+
+## Kako je izrađeno
+
+Electron aplikacija bez zasebnog backenda: glavni proces vodi opis baze, generiranje SQL-a, provjeru, izvršavanje i oblikovanje rezultata. Generiranje se za sada izvodi na udaljenom serveru s modelom. Lokalna varijanta s GGUF modelom ostala je u kodu za trenutak kad bude dovoljno brza na običnim uredskim računalima. SQL prolazi kroz T-SQL parser prije nego što išta dođe do baze.
+
+## Tehnologije
+
+- **Electron** + **electron-vite**, **React** + **TypeScript**, **Recharts**
+- **node-sql-parser** (T-SQL), **mssql** s računom samo za čitanje
+- **better-sqlite3** za povijest, **keytar** + **safeStorage** (DPAPI) za pristupne podatke
+- **electron-builder**, NSIS instalacija za Windows 10/11

@@ -1,0 +1,38 @@
+---
+title: "Schnittstelle zwischen Shop und ERP – Magento 2.4 und Sage 100"
+summary: "Middleware für einen deutschen Händler beim Umstieg auf Sage 100: Sie fragt den Magento-Shop ab, überträgt Artikel, Kunden, Aufträge, Rechnungen und Gutschriften Feld für Feld in Sage-Belege, liefert Preise an Sage zurück und zeigt den gesamten Ablauf in einer reinen Lese-Web-App. 400 Tests, eine Warteschlange für fehlgeschlagene Belege und ein Tagesbericht. Kunde und Daten sind unkenntlich gemacht."
+role: "Leitender Entwickler"
+metrics:
+  - "Magento 2.4 → Sage 100"
+---
+
+## Überblick
+
+Der Kunde betreibt einen Magento-2.4-Shop und ein Ladengeschäft und stellt seine Warenwirtschaft von einem älteren ERP auf **Sage 100** um. Jeder Auftrag, jede Rechnung und jeder Kunde aus dem Shop muss in Sage als richtiger Beleg ankommen, mit korrektem Steuerschema und richtiger Artikelnummer, ohne dass jemand etwas abtippt.
+
+Magento bietet keine Webhooks. Die Middleware **fragt den Shop deshalb regelmäßig ab**, ordnet jeden Datensatz Feld für Feld zu, baut den Sage-Beleg und ruft Sage auf. Zwei Abläufe gehen in die andere Richtung: Sage fragt die Middleware nach aktuellen Preisen, und Lieferscheine sowie Sendungsnummern gehen zurück an Magento.
+
+*Die Screenshots sind unkenntlich gemacht: Kunde, Artikel, Aufträge und Beträge sind vertraulich.*
+
+## Was sie kann
+
+- **Sieben Abläufe**, jeder mit eigenem Intervall und eigener Fortschrittsmarke: Artikel alle 15 Minuten, Aufträge alle 3 Minuten, Rechnungen und Gutschriften alle 20 Sekunden, Kunden unmittelbar vor ihrem Auftrag, Kassenverkäufe, Preise auf Anfrage von Sage und Versandrückmeldung an den Shop
+- **Nachvollziehbare Entscheidungen**: Jeder Auftrag zeigt die geplante Aktion in Sage und ihren Grund, vom Shop bis zur Sage-Nummer
+- **Zuordnungen** für Artikelnummern, Steuerklassen und Auftragsstatus werden als CSV exportiert, vom Kunden ausgefüllt und wieder importiert. Ohne Zuordnung wird nichts übertragen
+- **Fehler verschwinden nicht**: eine Warteschlange mit Wiederholung, Warnungen und ein Tagesbericht per E-Mail
+- **Kommandozeile für den Betrieb**: Probeläufe, Nachläufe für Zeiträume ohne Änderung der Fortschrittsmarke, einzelne Datensätze, Suche nach Shop- oder Sage-Nummer und anonymisierte Beispieldaten
+- **Eine Web-App nur zum Lesen, auf Deutsch**: Abläufe, Aufträge, Belege, Artikel, Kunden, Probleme, Zuordnungen und Status der Integration, ohne personenbezogene Daten in den Antworten
+
+## Wie sie gebaut ist
+
+Die Middleware ist ein Node-Dienst mit einer Postgres-Datenbank für Zuordnungen zwischen Datensätzen, Fortschrittsmarken, Protokolle und die Fehlerwarteschlange. Ein Advisory Lock in Postgres garantiert, dass ein Ablauf nie doppelt gleichzeitig läuft. Bis der Sage-Zugang des Kunden bereitstand, lief alles gegen eine **Sage-Simulation** mit identischer Schnittstelle. Zuordnungen und Entscheidungen waren also echt und getestet, bevor es Sage gab. Auf der Sage-Seite arbeitet eine individuelle Erweiterung, die jeden Beleg mit der Sage-eigenen Engine schreibt.
+
+Die Web-App ist ein separater Next.js-Container, der die JSON-API der Middleware nur innerhalb des Docker-Netzwerks erreicht.
+
+## Tech-Stack
+
+- **Node 24** + **TypeScript**, **Fastify**, **Drizzle ORM** auf **PostgreSQL 16**
+- **Vitest**: 400 Tests, ohne echten Shop ausführbar
+- **Next.js**-Web-App mit **Recharts** und **TanStack Table**
+- Erweiterung für **Sage 100** (.NET Framework 4.8, SData-Endpunkte)
+- **Docker** auf dem Server des Kunden

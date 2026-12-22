@@ -1,0 +1,37 @@
+---
+title: "Gentlemen's Barber Shop – Program za salon bez mjesečnih troškova"
+summary: "Program za barber shop u Sarajevu koji je zamijenio plaćeni sustav za rezervacije: kalendar podijeljen po barberima s povlačenjem termina, ponavljajući termini, klijenti, cjenik, troškovi te izvještaji o prihodu i proviziji. Tablet na recepciji i mobitel vlasnika usklađeni su u stvarnom vremenu, a rad sustava košta 0 KM mjesečno."
+role: "Dizajn i full-stack razvoj"
+metrics:
+  - "0 KM mjesečnog troška"
+---
+
+## Pregled
+
+**Gentlemen's Barber Shop** u Sarajevu koristio je iBeauty, plaćeni sustav za rezervacije. Željeli su vlastiti alat: takav koji prati kako salon stvarno radi, s dvokratnim smjenama, vlasnikom koji i sam šiša i provizijom koja se razlikuje po barberu i usluzi, a ne košta ništa svaki mjesec.
+
+Projekt je isplaniran u pisanoj specifikaciji. Sva otvorena pitanja riješena su prije izrade, rok je bio 14 radnih dana, a predaja je uključila obuku i korisničke upute na hrvatskom.
+
+## Što radi
+
+- **Kalendar** u četiri prikaza: dan po barberima, dan, tjedan i mjesec, s povlačenjem termina, bojama statusa, sjenčanim izostancima i neradnim vremenom te crtom trenutnog vremena
+- **Ponavljajući termini** koji se ponašaju kao pravi: pomaknete jedan, a ostatak niza ga pusti na miru
+- **Klijenti** s pretragom po imenu ili telefonu, bilješkama i poviješću dolazaka. Zajednički broj telefona program označi, ali ne blokira
+- **Usluge i cjenik**, osoblje s **radnim vremenom po danima u više intervala** i troškovi
+- **Izvještaji**: dnevni pregled, prihod po danu, tjednu, mjesecu, barberu ili usluzi, provizija i popunjenost, uz izvoz u Excel i PDF spreman za ispis
+- **Uloge**: vlasnik vidi sve, barberi samo ono što im treba
+
+## Kako je izrađeno
+
+Najteži dio bio je kalendar. Prikaz po osobama u FullCalendaru plaća se, a react-big-calendar ga uopće nema, pa je mreža izrađena od nule: vremensko platno u CSS Gridu s dnd-kitom i jedan engine za sva četiri prikaza. Supabase Realtime drži sve zaslone usklađenima, a povučeni termin pomakne se odmah i zatim uskladi sa serverom.
+
+Sigurnost je u Postgresu: svaka tablica ima zaštitu na razini retka, a jedina povlaštena radnja (upravljanje računima osoblja) izvodi se u jednoj Edge funkciji. Ponavljajući termini su stvarni retci. `pg_cron` svake noći produži svaki niz šest mjeseci unaprijed, a ako netko otvori kasniji tjedan, kalendar ga izradi na zahtjev.
+
+Sučelje je statički izvoz, pa besplatno radi na Cloudflare Pagesu (komercijalna upotreba je dopuštena) i na besplatnom paketu Supabasea. Skup od 158 automatskih provjera testira stvarni sustav, a ne imitaciju.
+
+## Tehnologije
+
+- **Next.js 15** + **React 19**, statički izvoz, **Tailwind CSS 4**
+- **Supabase**: Postgres 17, Auth, Realtime, jedna Edge funkcija, `pg_cron`
+- **TanStack Query**, **dnd-kit**, ručno pisani SpreadsheetML za Excel
+- Hosting na **Cloudflare Pagesu**

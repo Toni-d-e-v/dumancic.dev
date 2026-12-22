@@ -1,0 +1,37 @@
+---
+title: "Gentlemen's Barber Shop – Salonsoftware ohne monatliche Kosten"
+summary: "Software für einen Barbershop in Sarajevo, die ein kostenpflichtiges Buchungssystem ersetzt hat: Kalender je Barber mit Drag-and-drop, Serientermine, Kunden, Preisliste, Ausgaben sowie Berichte zu Umsatz und Provision. Das Tablet am Empfang und das Handy des Inhabers sind in Echtzeit synchron, der Betrieb kostet 0 KM im Monat."
+role: "Design und Full-Stack-Entwicklung"
+metrics:
+  - "0 € monatliche Kosten"
+---
+
+## Überblick
+
+Der **Gentlemen's Barber Shop** in Sarajevo arbeitete mit iBeauty, einem kostenpflichtigen Buchungssystem. Gewünscht war ein eigenes Werkzeug, das zum tatsächlichen Ablauf passt: mit geteilten Schichten, einem Inhaber, der selbst schneidet, und Provisionen je nach Barber und Leistung, und das ohne monatliche Kosten.
+
+Geplant wurde in einer schriftlichen Spezifikation. Alle offenen Fragen waren vor der Umsetzung geklärt, der Zeitplan umfasste 14 Arbeitstage, und zur Übergabe gehörten eine Schulung und ein Benutzerhandbuch auf Kroatisch.
+
+## Was sie kann
+
+- **Kalender** in vier Ansichten: Tag je Barber, Tag, Woche und Monat, mit Drag-and-drop, Statusfarben, schattierten Abwesenheiten und Schließzeiten sowie einer Linie für die aktuelle Uhrzeit
+- **Serientermine**, die sich wie echte Termine verhalten: Wird einer verschoben, lässt ihn die Serie in Ruhe
+- **Kunden** mit Suche nach Name oder Telefon, Notizen und Besuchsverlauf. Eine gemeinsam genutzte Telefonnummer wird markiert, nicht blockiert
+- **Leistungen und Preisliste**, Personal mit **Arbeitszeiten je Wochentag in mehreren Intervallen** und Ausgaben
+- **Berichte**: Tagesübersicht, Umsatz nach Tag, Woche, Monat, Barber oder Leistung, Provision und Auslastung, mit Excel-Export und druckfertigen PDFs
+- **Rollen**: Der Inhaber sieht alles, die Barber nur, was sie brauchen
+
+## Wie sie gebaut ist
+
+Am schwierigsten war der Kalender. Die Ansicht je Person ist bei FullCalendar kostenpflichtig, react-big-calendar bietet sie gar nicht. Das Raster ist deshalb von Grund auf gebaut: eine Zeitfläche in CSS Grid mit dnd-kit und einer Engine für alle vier Ansichten. Ein Supabase-Realtime-Kanal hält alle Bildschirme synchron, verschobene Termine erscheinen sofort und werden dann mit dem Server abgeglichen.
+
+Die Sicherheit liegt in Postgres: Jede Tabelle ist auf Zeilenebene geschützt, und die einzige privilegierte Aktion (Verwaltung der Personalkonten) läuft in einer einzigen Edge Function. Serientermine sind echte Zeilen. Ein `pg_cron`-Job verlängert jede Serie nachts um sechs Monate, spätere Wochen erzeugt der Kalender bei Bedarf.
+
+Das Frontend ist ein statischer Export und läuft daher kostenlos auf Cloudflare Pages (gewerbliche Nutzung erlaubt) und im kostenlosen Tarif von Supabase. 158 automatisierte Prüfungen testen das echte System statt Attrappen.
+
+## Tech-Stack
+
+- **Next.js 15** + **React 19**, statischer Export, **Tailwind CSS 4**
+- **Supabase**: Postgres 17, Auth, Realtime, eine Edge Function, `pg_cron`
+- **TanStack Query**, **dnd-kit**, selbst geschriebenes SpreadsheetML für Excel
+- Gehostet auf **Cloudflare Pages**

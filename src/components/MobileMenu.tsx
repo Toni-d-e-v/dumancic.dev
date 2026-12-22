@@ -2,17 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { calendarLink } from "@/content/site";
-
-const links = [
-  { href: "/#awards", label: "Awards" },
-  { href: "/#services", label: "Services" },
-  { href: "/work", label: "Work" },
-  { href: "/about", label: "About" },
-  { href: "/#process", label: "Process" },
-  { href: "/#faq", label: "FAQ" },
-  { href: "/#contact", label: "Contact" },
-];
+import { ui } from "@/content/ui";
+import type { Locale, PageKey, LocalePaths } from "@/i18n/routes";
 
 const badgeStyle: React.CSSProperties = {
   display: "inline-flex",
@@ -30,7 +23,20 @@ const badgeStyle: React.CSSProperties = {
   lineHeight: 1,
 };
 
-export function MobileMenu({ workCount = 0 }: { workCount?: number }) {
+export function MobileMenu({
+  workCount = 0,
+  locale,
+  page,
+  paths,
+  links,
+}: {
+  workCount?: number;
+  locale: Locale;
+  page?: PageKey;
+  paths?: LocalePaths;
+  links: { href: string; label: string; work?: boolean }[];
+}) {
+  const t = ui[locale].nav;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -52,7 +58,7 @@ export function MobileMenu({ workCount = 0 }: { workCount?: number }) {
       <button
         type="button"
         className="dd-burger dd-burger-btn"
-        aria-label="Open menu"
+        aria-label={t.open}
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
@@ -68,7 +74,7 @@ export function MobileMenu({ workCount = 0 }: { workCount?: number }) {
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <div className="dd-drawer" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="dd-drawer" role="dialog" aria-modal="true" aria-label={t.menu}>
             <div className="dd-drawer-head">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -79,7 +85,7 @@ export function MobileMenu({ workCount = 0 }: { workCount?: number }) {
               <button
                 type="button"
                 className="dd-burger-btn"
-                aria-label="Close menu"
+                aria-label={t.close}
                 onClick={() => setOpen(false)}
               >
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -97,12 +103,16 @@ export function MobileMenu({ workCount = 0 }: { workCount?: number }) {
                   onClick={() => setOpen(false)}
                 >
                   {l.label}
-                  {l.label === "Work" && workCount > 0 && (
+                  {l.work && workCount > 0 && (
                     <span style={badgeStyle}>{workCount}</span>
                   )}
                 </Link>
               ))}
             </nav>
+
+            <div style={{ padding: "14px 8px 2px" }}>
+              <LanguageSwitcher locale={locale} page={page} paths={paths} label={t.language} />
+            </div>
 
             <a
               href={calendarLink}
@@ -124,7 +134,7 @@ export function MobileMenu({ workCount = 0 }: { workCount?: number }) {
                   "inset 0 1px 0 rgba(255,255,255,0.4), 0 6px 16px -8px rgba(232,80,46,0.8)",
               }}
             >
-              Schedule a call
+              {t.call}
             </a>
           </div>
         </>

@@ -1,0 +1,66 @@
+---
+title: "CrypTap – Krypto-Zahlungen ohne Verwahrung durch Dritte"
+summary: "Das Projekt, auf das ich am stolzesten bin: eine vollständige Non-Custodial-Plattform für Krypto-Zahlungen. Smart Contracts auf 7 EVM-Chains und Solana, ein Kassensystem mit eigenem Hardware-Terminal, ein gehosteter Checkout, Plugins für WooCommerce und Shopify sowie Dashboards für Händler, Inhaber und Administration. CrypTap verwahrt, signiert und überträgt niemals Händlergelder, und jede Ebene habe ich selbst gebaut."
+role: "Architekt und Full-Stack-Entwickler (Contracts, Firmware, Frontend, Backend)"
+metrics:
+  - "7 EVM-Chains + Solana"
+  - "Non-Custodial"
+  - "Hardware-Kassenterminal"
+---
+
+## Überblick
+
+**CrypTap** ist eine vollständige Plattform für Krypto-Zahlungen im echten Geschäftsalltag: für Cafés, Läden und Onlineshops, die Krypto annehmen möchten, ohne ihr Geld einem Vermittler zu überlassen. Die meisten Anbieter sind faktisch Krypto-Banken. Sie nehmen Gelder im eigenen Namen an, verwahren sie und zahlen den Händler später aus. CrypTap folgt dem gegenteiligen Prinzip, und die gesamte Architektur schützt eine Regel:
+
+> **CrypTap verwahrt, signiert und überträgt niemals Händlergelder.** Alles, was Geld berührt, geschieht beim Nutzer und auf der Blockchain. Das Backend verfolgt nur Zahlungsabsichten und prüft deren Status.
+
+Es gibt keinen Teil dieser Plattform, den ich nicht gebaut habe: EVM-Contracts, Solana-Programm, Kassensystem, Zahlungsseite, Hardware-Terminal samt Firmware, die E-Commerce-Lösung, Plugins und SDK, Dashboards, Administration und Backend.
+
+## Fundament auf der Blockchain
+
+### EVM: 7 Chains
+
+Im Einsatz auf **Polygon, Ethereum, BSC, Arbitrum, Optimism, Avalanche und Base**. Jede Zahlung erhält eine eigene Rechnung auf der Blockchain, erstellt mit einem sparsamen Contract-Muster, das die Kosten auf einen Bruchteil eines vollständigen Deployments senkt. Die Zahlungsadresse steht fest, *bevor* etwas auf der Blockchain liegt, deshalb sieht der Kunde den QR-Code sofort. Unterstützt werden native Coins und ERC-20-Token (USDC, USDT, DAI…).
+
+### Solana
+
+Ein natives **Anchor-Programm (Rust)** für SOL und SPL-Token mit derselben Verfolgung von Zahlungsabsichten wie auf EVM. Keine Bridge und kein Wrapper, sondern ein gleichwertiger zweiter Contract-Stack.
+
+## Im Laden: Kasse und Hardware
+
+- **Kassensystem für Händler**: eine Web-App, die vollständig im Browser läuft. Sie erstellt die Rechnung auf der Blockchain, zeigt den Zahlungsstatus live und verarbeitet Trinkgeld, Steuern und Umrechnung zu aktuellen Kursen. Abwicklung, Storno und Erstattung erfolgen im Browser mit dem eigenen Schlüssel des Händlers
+- **CrypTap-Gerät**: ein Hardware-Terminal, das sich mit der Kasse koppelt. So liegt der Schlüssel des Händlers weder im Browser noch auf der Infrastruktur von CrypTap. Das ist der Unterschied zwischen einer Demo und etwas, womit ein Geschäft wirklich arbeiten kann
+- **Zahlungsseite für Kunden**: QR-Code mit Countdown, Direktlinks in die Wallet, Bestätigung live von der Blockchain und Versand aus der Ferne. Auch Sonderfälle sind abgedeckt (Geld eingegangen, aber noch nicht verteilt), damit keine Zahlung hängen bleibt
+
+## E-Commerce: Abwicklung ohne Vertrauen und ohne eigene Infrastruktur
+
+Im Onlineshop steht niemand mit einem Schlüssel an der Kasse, wenn nachts um drei bezahlt wird. **CrypTap Commerce** löst das, ohne Gelder zu verwahren:
+
+- **Abwicklung ohne Vertrauen**: Jede Zahlung ist auf der Blockchain an ihre eigenen Parameter gebunden. Die Abwicklung kann daher jeder auslösen, ohne **Signaturen, Bestätigungen oder Vertrauen**, und ein Angreifer gewinnt dabei nichts
+- **Guthaben für Gebühren**: Händler zahlen Gebühren für ihre Abwicklungen im Voraus ein, gebunden an ihre Auszahlungsadresse. Nur sie selbst können das Guthaben abheben
+- **Keeper**: ein Bot, der bezahlte Bestellungen findet und die Abwicklung auf EVM und Solana auslöst. Er hält weder Schlüssel noch Gelder, seine Aktivität ist im Dashboard des Inhabers sichtbar
+- **Gehosteter Checkout und REST-API**: API-Schlüssel für Systeme, wiederholungssichere Erstellung von Zahlungen und **per HMAC signierte Webhooks**, damit der Shop sofort vom Zahlungseingang erfährt
+- **Integrationen**: Plugins für **WooCommerce** und **Shopify** sowie das SDK **`commerce-js`** für individuelle Shops
+
+## Verwaltung
+
+- **Dashboard für Inhaber**: Umsatzanalyse, Geräte, Auszahlungs-Wallets, Transaktionsverlauf, Gebührenstufen und Keeper-Aktivität
+- **Administration**: Händler, Nutzer, Transaktionen, Protokolle und Überblick über den E-Commerce-Teil
+- **Backend**: Flask + SQLAlchemy. Es nimmt Zahlungsabsichten entgegen, speichert sie und prüft ihren Status unabhängig auf der Blockchain. Es kann alles *sehen* und nichts *anfassen*: Es besitzt bewusst weder Schlüssel noch Gelder
+
+## Das Sicherheitsmodell in einem Atemzug
+
+Signiert wird immer beim Nutzer, der Schlüssel liegt im Laden isoliert in Hardware, falsche Eingaben bei der Abwicklung sind wertlos statt nur verboten, und das Backend liest die Blockchain ausschließlich mit.
+
+## Tech-Stack
+
+- **Solidity (Foundry)**: Rechnungs- und Abwicklungs-Contracts auf 7 EVM-Chains
+- **Anchor / Rust**: Solana-Programm für Rechnungen (SOL und SPL)
+- **Next.js + TypeScript**: Kasse, Zahlungsseite, gehosteter Checkout, Dashboard und Administration
+- **Flask + SQLAlchemy**: Verfolgung der Zahlungsabsichten, Prüfung auf der Blockchain, Keeper
+- **Firmware**: Hardware-Zahlungsterminal
+- **ethers.js / @solana/web3.js**: gesamte Kommunikation mit den Chains, im Browser
+
+Kryptografie, Hardware, Smart Contracts, Plugins und klassische Webentwicklung: eine Person, eine zusammenhängende Plattform. Auf dieses Projekt verweise ich, wenn jemand fragt, was ich bauen kann.
+
+*Details zu Contracts und Hardware sind Eigentum des Projekts und werden hier bewusst weggelassen.*

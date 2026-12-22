@@ -1,0 +1,37 @@
+---
+title: "Župa Polog – Web stranica katoličke župe kod Mostara"
+summary: "Web stranica Župe Rođenja Blažene Djevice Marije u Pologu, Mostarsko-duvanjska biskupija: raspored misa sa sljedećom misom uvijek na naslovnici, tjedni župni oglasi, vijesti i događaji, foto albumi i povijest župe. Izrađena na WordPressu da je župni ured vodi bez programera, na vlastitom serveru u Dockeru iza nginxa."
+role: "Dizajn i full-stack razvoj"
+---
+
+## Pregled
+
+**Župa Polog** je župa Rođenja Blažene Djevice Marije u Pologu, selu nadomak Mostara, u Mostarsko-duvanjskoj biskupiji. Župljani uglavnom dolaze po nekoliko stvari: kad je sljedeća misa, što piše u ovotjednim oglasima i gdje su fotografije s posljednjeg blagdana.
+
+Stranica to stavlja na prvo mjesto. Održavaju je ljudi u župnom uredu, a ne programeri, pa svaki dio mogu urediti iz WordPressa, uz ugrađene upute napisane za njih.
+
+## Što radi
+
+- **Raspored misa**: svaki je termin zaseban unos, složen po danu i godišnjem dobu, a naslovnica uvijek prikazuje **sljedeću misu**. Za radne dane bez stalnog termina piše „prema župnim oglasima” umjesto pogrešnog sata
+- **Župni oglasi i vijesti**: tjedni oglasi su obične objave. Vijest može imati datum događaja, pojaviti se na popisu nadolazećih i izvesti u kalendar (`.ics`)
+- **Galerija**: foto albumi složeni po datumu snimanja, pretraga albuma i pet najnovijih na naslovnici
+- **Povijest župe**: osnutak 1965., gradnja crkve u kojoj je sudjelovalo cijelo selo, svi župnici i kapelani te svećenici, redovnici i redovnice iz Pologa
+- **Kontakt** s brojevima župnog ureda i kartom te stranica s postavkama za podatke, ime i fotografiju župnika i sliku na naslovnici
+
+## Kako je izrađeno
+
+Sve je oblikovalo jedno pravilo: **sadržaj mora nadživjeti dizajn**. Deset godina oglasa ne smije ovisiti o temi. Zato su sve vrste sadržaja, polja, blokovi i strukturirani podaci u obveznom dodatku (must-use plugin), a tema na Blocksyju služi samo za izgled i može se zamijeniti.
+
+Nema koraka izgradnje: ni `npm`, ni bundlera. Osam vlastitih blokova (sljedeća misa, raspored misa, mozaik vijesti, galerija i drugi) registrirano je u čistom PHP-u, a WordPress iz njihovih definicija sam izradi kontrole za uređivanje. JavaScript teme ima oko 120 linija bez vanjskih ovisnosti, a fontovi (Fraunces i Inter) su smanjeni i posluženi lokalno.
+
+Za tražilice svaka stranica nosi **schema.org** podatke: `Church` s adresom, koordinatama, telefonom i vremenima nedjeljnih misa, `Event` za svaku vijest s datumom i putanju stranice, uz ručno pisane opise, Open Graph slike i sitemap.
+
+## Tehnologije
+
+- **WordPress** s podtemom **Blocksyja** i obveznim dodatkom za sav sadržaj
+- **PHP 8.2**, vlastite vrste sadržaja i blokovi generirani na serveru, bez alata za izgradnju
+- **MariaDB 11**
+- **Docker Compose** na VPS-u, iza **nginxa** s **Let's Encryptom**
+- **The SEO Framework**, vlastiti JSON-LD i sigurnosne kopije kroz **UpdraftPlus**
+
+**Uživo:** [zupapolog.com](https://zupapolog.com)

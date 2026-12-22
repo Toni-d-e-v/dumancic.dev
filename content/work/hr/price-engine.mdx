@@ -1,0 +1,34 @@
+---
+title: "Price Engine – Automatske cijene za trgovca plemenitim metalima"
+summary: "Sustav za određivanje cijena za tvrtku iz Njemačke koja trguje plemenitim metalima: dohvaća tečajeve zlata, srebra, platine i bakra, provodi ih kroz trostupanjski izračun i formule po artiklu za svaku skupinu kupaca te objavljuje cijene u WooCommerce trgovini. Zamijenio je nepouzdan PHP sustav. Klijent i podaci su zamućeni."
+role: "Full-stack developer"
+---
+
+## Pregled
+
+Trgovac plemenitim metalima mijenja cijene kad god se promijeni cijena metala. Stari je sustav tečajeve skidao s jedne web stranice, formule računao PHP-ovim `eval()` i pisao ravno u bazu trgovine. Radio je dok nije prestao.
+
+**Price Engine** ga zamjenjuje pravim sustavom: tečajevi iz API-ja, formule koje ne mogu izvršiti kod, veza s trgovinom preko REST-a, uloge i zapis svake promjene.
+
+*Snimke zaslona su zamućene: klijent, njegovi artikli i cijene su povjerljivi.*
+
+## Što radi
+
+- **Tečajevi metala** za zlato, srebro, platinu i bakar, po rasporedu dohvaćeni s metals-api.com i spremljeni kao povijest
+- **Trostupanjski izračun**: osnovni tečaj, zatim opća marža po metalu, zatim pravila (na primjer +2 %) koja daju konačnu cijenu po gramu
+- **Cijene po artiklu i skupini kupaca** iz podesivih formula: težina metala, tečaj, troškovi izrade te marža ili popust po skupini
+- **Objava u WooCommerce** preko REST API-ja, s atributima, dimenzijama, poreznom klasom, kategorijama i odobrenjem za svaki artikl
+- **Matični podaci**: skupine cijena, formule, artikli sa sedam SKU atributa, grupe artikala, proizvođači, dobavljači, praznici i porezi, uz uvoz iz klijentova Excela
+- Prikazi **otkupa i prodaje**, povijest tečajeva i cijena s izvozom te **javni API** za tečajeve s podesivim ograničenjem poziva
+- **Tri uloge** (administrator, urednik cijena, pregled) i zapis promjena
+
+## Kako je izrađeno
+
+Formule računa **mathjs** umjesto `eval()`, pa formula može računati, ali nikad pokrenuti kod. Backend je Express API s Prismom, a `node-cron` po rasporedu dohvaća tečajeve i računa cijene. Administracija je u Next.js-u i ima probni način u kojem cijelo sučelje radi bez backenda. Tako su nastale i snimke na ovoj stranici.
+
+## Tehnologije
+
+- Administracija u **Next.js-u** i **TypeScriptu**
+- **Express** + **Prisma**, formule u **mathjs-u**, **node-cron**
+- **WooCommerce REST API**, **metals-api.com**
+- Objava kroz **Docker Compose**

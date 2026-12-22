@@ -1,0 +1,42 @@
+---
+title: "radiona – Open-Source-Arbeitsbereich für Agenturen"
+summary: "Ein selbst gehosteter Arbeitsbereich, in dem eine Agentur Kundenprojekte von Anfang bis Ende abwickelt: Dokumente, die das Team gemeinsam in Echtzeit schreibt, Aufgaben, Zeiterfassung, Rechnungen und ein Kundenportal, das jedem Kunden nur das Richtige zeigt. Kostenlos und quelloffen unter AGPL-3.0, gestartet mit einem docker compose up."
+role: "Gründer und Full-Stack-Entwickler"
+metrics:
+  - "Selbst gehostet"
+  - "Open Source"
+---
+
+## Überblick
+
+Agenturen verteilen einen Kunden meist auf fünf Werkzeuge: Wiki für Briefings, Aufgabenboard, Zeiterfassung, Rechnungsprogramm und gemeinsames Laufwerk. Der Kunde bekommt eine Mischung aus PDFs per E-Mail und Links, die er nicht haben sollte. **radiona** (kroatisch für *Werkstatt*) bündelt den ganzen Auftrag in einem Projekt, vom Briefing bis zur Rechnung, und läuft auf dem eigenen Server der Agentur.
+
+Es ist für jede Agentur kostenlos, ohne Nutzerlizenzen, Tarife oder Testphasen, und der Quellcode steht unter **AGPL-3.0**.
+
+## Was es kann
+
+- **Dokumente in Echtzeit**: alle Cursor auf derselben Seite, verschachtelte Seiten wie im Dateimanager, Einfügen von Markdown und Import aus Notion oder jedem Editor, Export nach `.md` und Codeblöcke mit Hervorhebung
+- **Ein Kundenportal, das nichts durchsickern lässt**: Jedes Dokument, jede Aufgabe und jede Datei hat eine von vier Stufen (privat, intern, Kunde, öffentlich). Der Server prüft sie bei jedem Lesezugriff, auch bei der gemeinsamen Bearbeitung
+- **Aufgaben** als Board oder Liste je Projekt, eine Ansicht *Meine Arbeit* über alle Projekte und mit dem Kunden geteilte Aufgaben, wenn eine Freigabe nötig ist
+- **Von der Zeit zur Rechnung**: Timer oder eingetragene Stunden, Sätze je Projekt und Rechnungen, die sich aus der erfassten Zeit selbst füllen, mit Steuer, Zahlungsziel und PDF im eigenen Design
+- **@Erwähnungen, Suche, Kommentare mit Bildern, Vorlagen** und fünf mitgelieferte Startvorlagen (Website, Markenauftritt, Kampagne, Dauerauftrag, Onboarding)
+- **Ihre Marke und Ihre Daten**: Ihr Logo, Ihre Farbe und Domain auf öffentlichen Seiten, Ihr PostgreSQL, Ihre Festplatte oder Ihr S3-Bucket und Ihr SMTP
+
+## Wie es gebaut ist
+
+Eine Regel hat alles geprägt: **Sicherheit gehört auf den Server**. Eine Funktion `canAccess` entscheidet über jeden Lese- und Schreibzugriff, gemeinsam genutzt von Web-App und Kollaborationsserver. Eine Testmatrix deckt jede Rolle, Ressource und Aktion ab. Ruft ein Kunde eine interne Seite per URL auf, erhält er dieselbe Antwort wie bei einer Seite, die es nicht gibt.
+
+Die Bearbeitung in Echtzeit läuft mit Yjs über einen Hocuspocus-Server, der den Zugriff bei jeder Verbindung prüft und während der Verbindung weiter prüft. Jeder Speichervorgang sichert den CRDT-Zustand und eine fertige Darstellung, öffentliche Seiten und Suche berühren das gerade bearbeitete Dokument also nie.
+
+## Tech-Stack
+
+- **Next.js** (App Router, Server Actions) + **TypeScript**, strict
+- **BlockNote** auf **Yjs** mit **Hocuspocus** als Kollaborationsserver
+- **PostgreSQL 16** mit **Drizzle ORM** und Volltextsuche
+- **Auth.js** und **zod**-Validierung, gemeinsam für Client und Server
+- **Vitest** und **Playwright** für Rechtematrix und vollständige Abläufe
+- **Docker Compose** für den eigenen Server, lokale Festplatte oder S3/MinIO
+
+Es gibt eine öffentliche Demo mit einer Beispielagentur, die jede Nacht zurückgesetzt wird. Sie melden sich mit einem Klick als Agentur oder als deren Kunde an.
+
+**Live:** [radiona.dumancic.dev](https://radiona.dumancic.dev) · **Demo:** [demo.radiona.dumancic.dev](https://demo.radiona.dumancic.dev)

@@ -1,0 +1,39 @@
+---
+title: "SenseMCP – Räumliche Navigation statt RAG für KI-Agenten"
+summary: "Ein quelloffener MCP-Server, der die übliche Suche nach den ähnlichsten Treffern durch kegelförmige Abfragen im Embedding-Raum ersetzt. Agenten scannen, schauen, bewegen sich, finden Wege und kreuzen Richtungen und behalten zwischen den Schritten ihre Position. Im synthetischen Test findet er bei Verknüpfungsfragen 20-mal mehr Brückenelemente als RAG."
+role: "Autor"
+metrics:
+  - "P@5 0,331 gegenüber 0,269 bei RAG mit Reranking"
+  - "+76 % erkundete Teilgebiete"
+---
+
+## Überblick
+
+Gewöhnliches RAG hat kein Gedächtnis und genau einen Versuch: Anfrage einbetten, die ähnlichsten Dokumente holen, fertig. Das genügt zum Nachschlagen, versagt aber bei mehrstufigen Fragen, bei Themen, die ohne gemeinsame Begriffe zusammenhängen, und bei Folgefragen, die dort ansetzen sollten, wo die letzte Antwort endete.
+
+**SenseMCP** gibt dem Agenten ein Sichtfeld. Jedes Element ist ein Punkt im Embedding-Raum, eine Abfrage ist ein Kegel: Ursprung, Richtung, Winkel und Tiefe. Enge Kegel sind präzise, weite erkunden.
+
+## Was es kann
+
+- **14 MCP-Werkzeuge**: `look`, `scan`, `focus`, `move`, `path`, `intersect`, `zoom`, `suggest`, `remember`, `history`, `ingest`, `status` und weitere
+- **Eine Navigationsschleife** statt einer einzelnen Abfrage: Gruppen finden, in eine Richtung schauen, sich auf etwas Interessantes zubewegen, erneut schauen, Zwischenschritte zwischen zwei Begriffen finden, mehrere Richtungen kreuzen
+- **Räumliches Gedächtnis**: Position, Verlauf und erkundete Bereiche bleiben zwischen Aufrufen erhalten, Folgefragen bauen also auf dem Bisherigen auf
+- **Adaptive Bewertung**: Ausrichtung, Nähe und Wichtigkeit gewichten sich nach der Verteilung der Daten selbst, Abfragen von Position oder Ursprung funktionieren daher ohne Feineinstellung
+- **Reranking** nach Vielfalt (MMR) oder Neuheit, k-Means-Gruppierung für den Überblick und ein Berater, der das nächste Werkzeug empfiehlt
+
+## Ergebnisse
+
+- **SenseMCP**: P@5 **0,331**, P@10 **0,269**, **1,3** Brückenelemente, **13,6** Teilgebiete
+- RAG mit Reranking, der beste Vergleichswert: P@5 0,269, P@10 0,227, 0,5 Brückenelemente, 6,2 Teilgebiete
+- Einfaches RAG: P@5 0,258, P@10 0,206, 0,3 Brückenelemente, 6,4 Teilgebiete
+
+Im synthetischen Test (1.048 Elemente, fünf Bereiche mit bekannten Brücken) finden Verknüpfungsfragen 2,0 Brücken gegenüber 0,1 bei RAG, und die Erkundung deckt 76 % mehr Teilgebiete ab. Einfaches Nachschlagen bleibt gleichauf. Ein zweiter Test läuft auf echten Wikipedia-Abschnitten mit 384-dimensionalen Embeddings.
+
+## Tech-Stack
+
+- **TypeScript**, **Model Context Protocol** über stdio
+- Kegel-Engine, Reranker, k-Means-Gruppierung und Strategieberater
+- Vektorspeicher im Arbeitsspeicher oder mit **HNSW** (hnswlib-node)
+- Vergleiche mit einfachem, umsortiertem und iterativem RAG
+
+**Quellcode:** [github.com/Toni-d-e-v/sense-mcp](https://github.com/Toni-d-e-v/sense-mcp)

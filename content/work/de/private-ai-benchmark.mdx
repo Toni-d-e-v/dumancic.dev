@@ -1,0 +1,41 @@
+---
+title: "Privater KI-Server im Test – Reicht eine GPU für 214 € im Monat als Firmenassistent?"
+summary: "Eine offene Studie: acht LLMs mit offenen Gewichten als Agenten mit Werkzeugen über Unternehmensdaten, auf einer einzigen RTX PRO 4000 Blackwell mit 24 GB. Qwen3.5 mit 4B und 9B besteht 85,7 % der schweren Tests, besseres Werkzeugdesign bringt 10 bis 12 Punkte, größere Modelle helfen nicht, und eine GPU schafft 6 Agentenabläufe pro Sekunde, während ein Unternehmen mit 150 Personen 0,65 benötigt."
+role: "Autor"
+metrics:
+  - "85,7 % Erfolgsquote im schweren Test"
+  - "+10–12 Punkte durch besseres Werkzeugdesign"
+  - "0 unberechtigte Schreibzugriffe"
+---
+
+## Überblick
+
+Unternehmen wünschen sich einen KI-Assistenten, der Fragen zu eigenen Kunden, Rechnungen, Beständen und Aufträgen beantwortet, ohne diese Daten an ein Cloud-Modell zu senden. Die übliche Antwort ist ein Server mit 96-GB-GPU. Hier lautet die Frage: **Reicht eine gemietete GPU für 214 € im Monat für 150 Beschäftigte?**
+
+Dafür habe ich acht Modelle mit offenen Gewichten als Agenten mit Werkzeugen auf einer einzigen **NVIDIA RTX PRO 4000 Blackwell** mit 24 GB gemessen: Genauigkeit, Last, Latenz und Kosten.
+
+## Ergebnisse
+
+- **Beste Modelle**, schwerer Test mit verbesserten Werkzeugen: **Qwen3.5-9B und Qwen3.5-4B mit 85,7 %**, Ministral-3-14B mit 81,8 %
+- **Gleiches Modell, besseres Werkzeugdesign**: **+10 bis 12 Punkte**
+- **Größere Modelle** (14B, 30B MoE): nicht besser
+- **Durchsatz einer GPU**: dauerhaft 6 Agentenabläufe pro Sekunde, 150 Beschäftigte benötigen 0,65
+- **Unberechtigte Schreibzugriffe**: **0** in allen Läufen
+- **Kosten im ersten Jahr**: 2.777 € gegenüber 12.987 € für einen Server mit 96-GB-GPU
+
+Die wichtigste Erkenntnis für alle, die so etwas bauen: **Das Werkzeugdesign beeinflusste die Genauigkeit stärker als die Modellgröße**. Dieselben Modelle wurden um 10 bis 12 Punkte besser, nachdem die Werkzeuge überarbeitet waren, und die Modelle mit 14B und 30B schlugen die mit 4B und 9B nicht.
+
+## So wurde gemessen
+
+- Ein deterministisches, synthetisches Geschäftssystem mit **11 Werkzeugen im MCP-Stil** und Schreibschutzmodell, echte Unternehmensdaten wurden also nicht verwendet
+- **134 normale und 77 schwere Testfälle**, die erwarteten Werte sind aus den Daten berechnet
+- Ein Streaming-Lasttest mit 1 bis 100 gleichzeitigen Nutzern und gemeinsamem Prompt-Anfang, ein Genauigkeitstest für Agenten und die Simulation eines ganzen Arbeitstags
+- Modelle über **vLLM**, nur lokal hinter einem SSH-Tunnel erreichbar. Rohdaten je Anfrage und alle Diagramme liegen im Repository
+
+## Tech-Stack
+
+- **vLLM** auf einer RTX PRO 4000 Blackwell (24 GB)
+- Tests, Auswertung und Kostenmodell in **Python**
+- Qwen3.5, Qwen3, Ministral und Mistral-NeMo in BF16, FP8, AWQ und W4A16
+
+**Studie und Daten:** [github.com/Toni-d-e-v/private-ai-server-benchmark](https://github.com/Toni-d-e-v/private-ai-server-benchmark) · MIT

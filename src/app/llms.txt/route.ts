@@ -1,31 +1,45 @@
-import { getWorkGroups, splitTitle } from "@/lib/work";
-import { SITE_URL } from "@/lib/seo";
-import { about, calendarLink, contactEmail, person, services } from "@/content/site";
+import { getServices } from "@/content/services";
+import { calendarLink, contactEmail, social } from "@/content/site";
+import { ui } from "@/content/ui";
+import { locales, localeName, routes } from "@/i18n/routes";
+import { getPosts } from "@/lib/posts";
+import { absoluteUrl } from "@/lib/seo";
+import { getWorkGroups, metaDescription, splitTitle } from "@/lib/work";
 
 export const dynamic = "force-static";
 
-/** Sažetak stranice za AI asistente (llmstxt.org): tko, što, projekti, kontakt. */
+/** Sažetak za AI alate (llmstxt.org), iz istog sadržaja kao i stranice. Dopuna, ne zamjena za SEO. */
 export function GET() {
+  const insights = getPosts("insights");
   const lines = [
-    `# dumancic.dev`,
+    "# dumancic.dev",
     "",
-    `> ${person.name} — Web3 & full-stack developer from ${person.location}. ${about.intro}`,
+    `> ${ui.en.overview.what}`,
+    "",
+    ...ui.en.overview.rows.map(([k, v]) => `- ${k}: ${v}`),
     "",
     "## Services",
-    ...services.map((s) => `- ${s.title}: ${s.desc}`),
+    ...getServices("en").map((s) => `- [${s.name}](${absoluteUrl(routes[s.key].en)}): ${s.card}`),
+    "",
+    "## Studio",
+    `- [About Toni Dumančić](${absoluteUrl(routes.about.en)}): experience, awards, press`,
+    `- [Software studio in Mostar](${absoluteUrl(routes.local.en)}): local work and remote collaboration`,
+    `- [Contact](${absoluteUrl(routes.contact.en)}): ${contactEmail}`,
+    `- [Book a call](${calendarLink})`,
+    `- [GitHub](${social.github})`,
+    `- [LinkedIn](${social.linkedin})`,
+    "",
+    "## Languages",
+    ...locales.map((l) => `- [${localeName[l]}](${absoluteUrl(routes.home[l])})`),
     "",
     ...getWorkGroups().flatMap((g) => [
-      `## ${g.title}`,
-      ...g.posts.map((p) => `- [${splitTitle(p.metadata.title).name}](${SITE_URL}/work/${p.slug}): ${p.metadata.summary}`),
+      `## Case studies: ${g.title}`,
+      ...g.posts.map((p) => `- [${splitTitle(p.metadata.title).name}](${absoluteUrl(`/work/${p.slug}`)}): ${metaDescription(p.metadata.summary, 240)}`),
       "",
     ]),
-    "## Contact",
-    `- [Book a call](${calendarLink})`,
-    `- Email: ${contactEmail}`,
-    `- [About](${SITE_URL}/about)`,
-    "",
+    ...(insights.length
+      ? ["## Insights", ...insights.map((p) => `- [${p.metadata.title}](${absoluteUrl(`/insights/${p.slug}`)}): ${p.metadata.summary}`), ""]
+      : []),
   ];
-  return new Response(lines.join("\n"), {
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
-  });
+  return new Response(lines.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

@@ -1,7 +1,7 @@
 # dumancic.dev
 
-Personal portfolio and studio site for **Toni Dumančić** — a Mostar-based Web3 &
-full-stack developer. Built as a fast, content-driven Next.js app with a custom,
+Site of **Toni Dumančić**'s independent software studio in Mostar, in English, Croatian
+and German. Built as a fast, content-driven Next.js app with a custom,
 CSS-first design system (no UI framework, no animation libraries).
 
 🌐 **Live:** [dumancic.dev](https://dumancic.dev)
@@ -11,11 +11,12 @@ CSS-first design system (no UI framework, no animation libraries).
 - **Hero bento** — featured work, founder, stats and a "Recognized at" logo wall.
 - **Ambient motion** — seeded, per-card aurora glows, drifting contact lines, and a
   scroll-following light line on the About timeline — all `prefers-reduced-motion` aware.
-- **MDX content** — work case studies and blog posts authored as MDX with frontmatter.
+- **MDX content** — work case studies authored as MDX with frontmatter.
 - **Animated accordions** for Services and FAQ, and scroll-reveal animations site-wide.
-- **Privacy-friendly** — no cookies, no analytics, no trackers; fonts are self-hosted via
-  `next/font`. The contact form opens the visitor's mail app (`mailto:`) — no server-side
-  data collection.
+- **Three languages** — translated service pages with hreflang and a manual switcher.
+- **Contact form** — sent through Resend by `src/app/api/contact`; needs the variables in
+  `.env.example`. Fonts are self-hosted via `next/font`; Vercel Analytics counts visits,
+  email clicks and call clicks.
 
 ## Tech stack
 
@@ -44,24 +45,30 @@ bun run build && bun start
 ```
 content/
   work/            # project case studies (.mdx + frontmatter)
-  blog/            # blog posts (.mdx + frontmatter)
+  insights/        # articles (.mdx); `draft: true` stays out of the build
 public/
   images/          # project shots, avatars, org logos
 src/
-  app/             # routes: /, /about, /work, /work/[slug], /blog, /blog/[slug]
+  app/             # route groups (en), (hr), (de), one root layout per language
     globals.css    # design tokens, layout helpers, animations
   components/      # Nav, Footer, Aurora, Reveal, ExperienceTimeline, accordions, ...
-  content/site.ts  # central content data (stats, services, awards, recognition, ...)
-  lib/posts.ts     # MDX reading/parsing helpers
+  content/         # all copy; translated files plus shared site.ts
+  i18n/routes.ts   # every translated page and its URLs
+  lib/             # MDX helpers, metadata (seo.ts), JSON-LD (schema.ts)
+scripts/seo-audit.mts  # automated SEO checks
+docs/seo/          # audit, decisions, manual actions
 ```
 
 ### Adding content
 
 - **Work:** drop an `.mdx` file in `content/work/` with `title`, `publishedAt`, `summary`,
   `images`, `team`, `link` frontmatter. It appears on `/work` automatically.
-- **Blog:** drop an `.mdx` file in `content/blog/` with `title`, `publishedAt`, `summary`.
-- Edit headline content, services, awards and the "Recognized at" logos in
-  `src/content/site.ts`.
+  Put translations in `content/work/hr/` and `content/work/de/` under the same name; they appear on
+  `/hr/projekti` and `/de/projekte`.
+- **Insights:** drop an `.mdx` file in `content/insights/` with `title`, `publishedAt`, `summary`
+  and optionally `updatedAt`. Remove `draft: true` to publish.
+- **Services:** edit `src/content/services/{en,hr,de}.ts`.
+- Awards and the "Recognized at" logos are in `src/content/site.ts`.
 
 ## Scripts
 
@@ -70,7 +77,9 @@ src/
 | `dev` | Start the dev server |
 | `build` | Production build |
 | `start` | Serve the production build |
-| `lint` | Run Next.js ESLint |
+| `typecheck` | TypeScript check (the build skips it) |
+| `seo:audit` | Crawl a running site and check SEO, e.g. `npm run seo:audit -- http://localhost:3000` |
+| `lint` | Next.js ESLint; needs eslint installed first |
 
 ## License
 

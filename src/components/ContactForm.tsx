@@ -3,28 +3,31 @@
 import { useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import { calendarLink, contactEmail, contactOptions } from "@/content/site";
+import type { Ui } from "@/content/ui";
 
 type Field = "name" | "email" | "details";
 type Status = "idle" | "sending" | "sent" | "error";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function validate(f: Field, v: string): string {
-  if (f === "name") return v.trim() ? "" : "Tell me what to call you.";
-  if (f === "email") return EMAIL_RE.test(v.trim()) ? "" : "That email doesn't look right.";
-  return v.trim().length >= 10 ? "" : "A sentence or two is enough to start.";
+function validate(f: Field, v: string, t: Ui["form"]): string {
+  if (f === "name") return v.trim() ? "" : t.errName;
+  if (f === "email") return EMAIL_RE.test(v.trim()) ? "" : t.errEmail;
+  return v.trim().length >= 10 ? "" : t.errDetails;
 }
 
 function Chips({
   legend,
   hint,
   options,
+  labels,
   selected,
   onToggle,
 }: {
   legend: string;
   hint?: string;
   options: string[];
+  labels: string[];
   selected: string[];
   onToggle: (v: string) => void;
 }) {
@@ -35,9 +38,9 @@ function Chips({
         {hint && <span>{hint}</span>}
       </legend>
       <div className="cf-chips">
-        {options.map((o) => (
+        {options.map((o, i) => (
           <button key={o} type="button" className="cf-chip" aria-pressed={selected.includes(o)} onClick={() => onToggle(o)}>
-            {o}
+            {labels[i]}
           </button>
         ))}
       </div>
@@ -50,19 +53,23 @@ function Select({
   value,
   onChange,
   options,
+  labels,
+  optional,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   options: string[];
+  labels: string[];
+  optional: string;
 }) {
   return (
     <label className={`cf-select${value ? " has-value" : ""}`}>
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{label} · optional</option>
-        {options.map((o) => (
+        <option value="">{label} · {optional}</option>
+        {options.map((o, i) => (
           <option key={o} value={o}>
-            {o}
+            {labels[i]}
           </option>
         ))}
       </select>
@@ -73,9 +80,11 @@ function Select({
   );
 }
 
-export function ContactForm() {
+/** Na server uvijek idu engleske vrijednosti iz contactOptions; prevedene su samo oznake. */
+export function ContactForm({ t }: { t: Ui["form"] }) {
   const started = useRef(Date.now());
   const [values, setValues] = useState({ name: "", email: "", details: "" });
+  const [company, setCompany] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [types, setTypes] = useState<string[]>([]);
   const [budget, setBudget] = useState("");
@@ -86,10 +95,10 @@ export function ContactForm() {
     const v = e.target.value;
     setValues((s) => ({ ...s, [f]: v }));
     // greška nestaje čim je polje ispravno, a ne pojavljuje se dok korisnik tek tipka
-    if (errors[f] && !validate(f, v)) setErrors((s) => ({ ...s, [f]: "" }));
+    if (errors[f] && !validate(f, v, t)) setErrors((s) => ({ ...s, [f]: "" }));
   };
   const blur = (f: Field) => () => {
-    if (values[f]) setErrors((s) => ({ ...s, [f]: validate(f, values[f]) }));
+    if (values[f]) setErrors((s) => ({ ...s, [f]: validate(f, values[f], t) }));
   };
 
   // obična funkcija, ne komponenta: komponenta definirana ovdje bi se
@@ -115,9 +124,9 @@ export function ContactForm() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const next = {
-      name: validate("name", values.name),
-      email: validate("email", values.email),
-      details: validate("details", values.details),
+      name: validate("name", values.name, t),
+      email: validate("email", values.email, t),
+      details: validate("details", values.details, t),
     };
     setErrors(next);
     const first = (Object.keys(next) as Field[]).find((k) => next[k]);
@@ -133,6 +142,7 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
+          company,
           type: types,
           budget,
           timeline,
@@ -148,7 +158,7 @@ export function ContactForm() {
     }
   }
 
-  const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent("New project inquiry — dumancic.dev")}&body=${encodeURIComponent(
+  const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(
     [
       types.length ? `Project: ${types.join(", ")}` : "",
       budget ? `Budget: ${budget}` : "",
@@ -160,7 +170,7 @@ export function ContactForm() {
   )}`;
 
   if (status === "sent") {
-    const firstName = values.name.trim().split(/\s+/)[0];
+    const [before, after] = t.reply.split("{email}");
     return (
       <div className="cf-card cf-done" role="status" aria-live="polite">
         <span className="cf-done-icon" aria-hidden="true">
@@ -168,14 +178,16 @@ export function ContactForm() {
             <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <h2>Thanks{firstName ? `, ${firstName}` : ""} — got it.</h2>
+        <h2>{t.thanks}</h2>
         <p>
-          I&apos;ll reply to <strong>{values.email.trim()}</strong> within 24 hours with next steps.
+          {before}
+          <strong>{values.email.trim()}</strong>
+          {after}
         </p>
         <div className="cf-done-alt">
-          <span>Rather talk it through now?</span>
+          <span>{t.rather}</span>
           <a href={calendarLink} target="_blank" rel="noopener noreferrer" className="cf-submit cf-submit--inline dd-btn-accent">
-            Book a call
+            {t.book}
           </a>
         </div>
       </div>
@@ -187,23 +199,34 @@ export function ContactForm() {
   return (
     <form className="cf-card" onSubmit={submit} noValidate aria-busy={sending}>
       <div className="cf-head">
-        <h2>Have a project in mind?</h2>
-        <p>I reply within 24 hours.</p>
+        <h2>{t.title}</h2>
+        <p>{t.sub}</p>
       </div>
 
-      <Chips legend="What are we building?" options={contactOptions.type} selected={types} onToggle={toggleType} />
+      <Chips legend={t.what} options={contactOptions.type} labels={t.types} selected={types} onToggle={toggleType} />
 
       <div className="cf-row">
-        {field("name", { placeholder: "Name", autoComplete: "name" })}
-        {field("email", { placeholder: "Email", type: "email", inputMode: "email", autoComplete: "email" })}
+        {field("name", { placeholder: t.name, autoComplete: "name" })}
+        {field("email", { placeholder: t.email, type: "email", inputMode: "email", autoComplete: "email" })}
       </div>
+
+      <label className="cf-field">
+        <input
+          name="company"
+          aria-label={t.company}
+          placeholder={t.company}
+          autoComplete="organization"
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
+        />
+      </label>
 
       <label className="cf-field">
         <textarea
           name="details"
           rows={3}
-          placeholder="What are you working on?"
-          aria-label="What are you working on?"
+          placeholder={t.details}
+          aria-label={t.details}
           value={values.details}
           onChange={set("details")}
           onBlur={blur("details")}
@@ -214,8 +237,8 @@ export function ContactForm() {
       </label>
 
       <div className="cf-row">
-        <Select label="Budget" value={budget} onChange={setBudget} options={contactOptions.budget} />
-        <Select label="Timeline" value={timeline} onChange={setTimeline} options={contactOptions.timeline} />
+        <Select label={t.budget} value={budget} onChange={setBudget} options={contactOptions.budget} labels={t.budgets} optional={t.optional} />
+        <Select label={t.timeline} value={timeline} onChange={setTimeline} options={contactOptions.timeline} labels={t.timelines} optional={t.optional} />
       </div>
 
       {/* zamka za botove: ljudi ovo polje ne vide */}
@@ -223,24 +246,24 @@ export function ContactForm() {
 
       {status === "error" && (
         <p className="cf-error" role="alert">
-          Something went wrong on my side. Your message is still here — try again, or{" "}
-          <a href={mailto}>send it by email</a>.
+          {t.fail}{" "}
+          <a href={mailto}>{t.failLink}</a>.
         </p>
       )}
 
       <button type="submit" className="cf-submit dd-btn-accent" disabled={sending}>
         {sending ? (
           <>
-            <span className="cf-spinner" aria-hidden="true" /> Sending…
+            <span className="cf-spinner" aria-hidden="true" /> {t.sending}
           </>
         ) : (
           <>
-            Send request <span aria-hidden="true">→</span>
+            {t.send} <span aria-hidden="true">→</span>
           </>
         )}
       </button>
       <p className="cf-foot">
-        Prefer email? <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+        {t.prefer} <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
       </p>
     </form>
   );

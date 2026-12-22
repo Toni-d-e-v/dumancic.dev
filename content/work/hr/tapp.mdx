@@ -1,0 +1,119 @@
+---
+title: "TAPP – QR meni, online naručivanje i digitalna posjetnica"
+summary: "SaaS platforma koja ugostiteljima u Bosni i Hercegovini digitalizira meni kroz QR kod i omogućuje naručivanje sa stola, uz više jezika, obavijesti u stvarnom vremenu, analitiku i izgled prilagođen brendu."
+role: "Full-stack developer i osnivač"
+metrics:
+  - "9 jezika menija"
+  - "Gosti ne instaliraju ništa"
+testimonial:
+  quote: "Gosti obožavaju online naručivanje! Više ne čekamo konobare, sve dolazi direktno u kuhinju. Prodaja je skočila 40 %!"
+  name: "Caffe Bar „Stari Grad”"
+  role: "Lokal koji koristi TAPP"
+---
+
+## Pregled
+
+TAPP je moderna SaaS platforma s kojom kafići, restorani, hoteli i barovi digitaliziraju meni i uvode beskontaktno naručivanje. Gost skenira QR kod na stolu, na mobitelu odmah vidi cijeli meni na svom jeziku i naruči, bez tiskanja, kontakta i instalacije aplikacije. Narudžba odmah stiže na tablet ili laptop lokala uz zvučnu obavijest, pa posao teče brže, a gosti su zadovoljniji.
+
+## Moja uloga
+
+- **Izradio cijeli sustav**, od arhitekture baze do korisničkog sučelja
+- **Postavio multi-tenant SaaS model** s tri paketa (Free, Starter, Pro)
+- **Razvio naručivanje u stvarnom vremenu** s prepoznavanjem stola, obavijestima i vezom s kuhinjom
+- **Izradio upravljačko sučelje** za menije, narudžbe, linkove, QR kodove i analitiku
+- **Izradio analitiku uživo** za skeniranja, preglede menija, narudžbe i prihod
+- **Ugradio automatski prijevod** (bosanski, engleski, njemački, hrvatski, srpski, talijanski, francuski, španjolski, turski)
+- **Osmislio brend i UX** prilagođen balkanskom tržištu
+
+## Glavne mogućnosti
+
+### Naručivanje
+
+- **Naručivanje sa stola**: gost skenira QR kod i automatski vidi broj svog stola
+- **Obavijesti u stvarnom vremenu**: zvučni signal na tabletu ili laptopu čim stigne narudžba
+- **Poziv konobara** za uslugu ili račun
+- **Narudžba po želji**: prilozi, posebni zahtjevi i napomene
+- **Naručivanje na više jezika**: turisti naručuju na svom jeziku, bez nesporazuma
+- **Pregled narudžbi** koji sve dolazne narudžbe prati uživo
+- **Manje grešaka**: digitalna narudžba uklanja nesporazume
+
+### Digitalni meni
+
+- **Meni na QR kod**, dostupan odmah nakon skeniranja
+- **Izrada početne stranice** sa svim linkovima (Instagram, Google Maps, rezervacije)
+- **Trenutne izmjene**: nove cijene i stavke vide se odmah, bez ponovnog tiskanja
+- **Vlastiti brend**: logo, boje i mogućnost uklanjanja oznake TAPP
+- **Fotografije jela** visoke kvalitete, koje prodaju povećavaju za više od 40 %
+- **Prilagođeno mobitelu** od prvog zaslona
+
+### Analitika
+
+- **Uživo**: broj skeniranja, popularne stavke i najprometniji sati
+- **Narudžbe**: najtraženija jela, prihod i učinak
+- **Pregled u stvarnom vremenu** svega što se događa
+- **Izvještaji o prihodu** s podacima i trendovima prodaje
+
+## Tehnologije
+
+**Frontend:**
+- Next.js 16 (React 18)
+- TypeScript
+- Tailwind CSS + Radix UI
+- TanStack Query (React Query)
+- React Hook Form + Zod
+- QRCode.react za QR kodove
+- Recharts za grafikone
+- WebSocket za obavijesti u stvarnom vremenu
+
+**Backend:**
+- Node.js + Express.js
+- TypeScript
+- MongoDB + Mongoose
+- Socket.io za narudžbe uživo
+- JWT prijava + bcrypt
+- AWS S3 za slike
+- Sharp za optimizaciju slika
+- Express Validator
+- Push obavijesti
+
+**DevOps i alati:**
+- Vercel (frontend)
+- Railway/DigitalOcean (backend)
+- MongoDB Atlas
+- Git
+
+## Riješeni izazovi
+
+1. **Nema troškova tiska**: lokal više ne tiska novi meni zbog promjene cijena
+2. **Brže naručivanje**: gosti naručuju izravno, bez čekanja konobara, što povećava prodaju za više od 40 %
+3. **Bez pogrešnih narudžbi**: nema nesporazuma između gostiju i kuhinje
+4. **Jezične prepreke**: automatski prijevod olakšava naručivanje stranim turistima
+5. **Veza s kuhinjom**: narudžba stiže odmah, uz zvučni signal, pa je usluga brža
+6. **Učinkovitije osoblje**: konobari se posvete gostima umjesto zapisivanju narudžbi
+7. **Mobitel na prvom mjestu**: izrađeno za uvjete u ugostiteljstvu
+8. **Lokalna plaćanja**: cijene i načini plaćanja prilagođeni su balkanskom tržištu
+
+## Tehnički istaknuto
+
+- **WebSocket arhitektura** za trenutnu isporuku narudžbi i obavijesti
+- **Prepoznavanje stola** iz skeniranog QR koda
+- **Multi-tenant arhitektura** s odvojenim podacima i pristupom po ulogama
+- **Analitika u stvarnom vremenu** koja dnevno obrađuje tisuće događaja
+- **Push obavijesti** sa zvukom za nove narudžbe
+- **Obrada slika** kroz Sharp, s kompresijom i isporukom preko CDN-a
+- **Stranice lokala optimizirane za tražilice**, svaka s vlastitom adresom
+- **Responzivna administracija** s povlačenjem stavki menija i upravljanjem narudžbama uživo
+- **Sigurna prijava** s JWT tokenima i njihovim obnavljanjem
+
+## Učinak i rezultati
+
+Iskustva lokala iz BiH koji koriste TAPP:
+- **Caffe Bar „Stari Grad”**: *„Gosti obožavaju online naručivanje! Više ne čekamo konobare, sve dolazi direktno u kuhinju. Prodaja je skočila 40 %!”*
+- **Restoran „Kod Emira”**: *„Turisti najlakše naručuju jer vide meni na svom jeziku. Sustav za naručivanje sve mijenja, nema više grešaka u narudžbama!”*
+- **Boutique Hotel „Vista”**: *„Izgleda profesionalno, jednostavno za korištenje. Gosti naručuju bez problema, a mi imamo sve pod kontrolom!”*
+
+TAPP odgovara na stvarnu potrebu ugostitelja na Balkanu, gdje digitalizacija ide sporo. Pristupačna i jednostavna platforma na lokalnim jezicima, s beskontaktnim naručivanjem i plaćanjem, malim lokalima omogućuje da drže korak sa svjetskim standardima i zadrže svoj identitet.
+
+Platforma pokazuje kako promišljen proizvod i poznavanje tržišta stvaraju stvarnu vrijednost: niži troškovi, manje pogrešnih narudžbi, zadovoljniji gosti i do 40 % veći prihod lokalnih ugostitelja.
+
+**Platforma uživo:** [tapp.dumancic.dev](https://tapp.dumancic.dev/)

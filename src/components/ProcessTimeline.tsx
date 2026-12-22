@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { processSteps } from "@/content/site";
+import type { HomeText } from "@/content/home";
 
 /**
  * Koraci se pale redom kad uđu u ekran i ostaju upaljeni: linija do sljedećeg
  * kruga se napuni do kraja, pa se krug upali. Ništa ne stane na pola.
  */
-export function ProcessTimeline() {
+export function ProcessTimeline({ steps, get }: { steps: HomeText["process"]["steps"]; get: string }) {
   const ref = useRef<HTMLOListElement>(null);
   const [lit, setLit] = useState(0);
 
@@ -34,19 +34,19 @@ export function ProcessTimeline() {
 
   return (
     <ol className="pr-steps" ref={ref}>
-      {processSteps.map((step, i) => (
+      {steps.map((step, i) => (
         <li
-          key={step.no}
+          key={step.title}
           className={`pr-step${i < lit ? " is-lit" : ""}${i + 1 < lit ? " is-linked" : ""}`}
         >
           <span className="pr-node" aria-hidden="true">
-            {step.no}
+            {`0${i + 1}`}
           </span>
           <div className="pr-card">
             <h3>{step.title}</h3>
             <p>{step.desc}</p>
             <span className="pr-gets">
-              <span style={{ fontFamily: "var(--font-mono), monospace" }}>You get</span>
+              <span style={{ fontFamily: "var(--font-mono), monospace" }}>{get}</span>
               {step.gets}
             </span>
           </div>

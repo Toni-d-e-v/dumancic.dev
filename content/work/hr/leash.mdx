@@ -1,0 +1,36 @@
+---
+title: "Leash – Ograničenja potrošnje za AI agente na blockchainu"
+summary: "Solana program koji drži USDC u trezoru i AI agentu dopušta trošenje samo unutar pravila koja sam provodi: limit po transakciji, dnevni budžet, popis dopuštenih primatelja, rok trajanja, odobrenje čovjeka iznad određenog iznosa i prekidač za hitno gašenje. Kad agenta netko prevari prompt injectionom, blockchain kaže ne."
+role: "Autor"
+---
+
+## Pregled
+
+Agenti sve češće moraju nešto platiti: API, podatke, računalnu snagu. Danas im date karticu ili vrući novčanik, a oboje je jedan prompt injection daleko od praznog stanja. Zaštita napisana u promptu ili backendu može se zaobići, jer pravila provjerava isti model koji je prevaren.
+
+**Leash** pravila seli u Solana program. Agent ima samo privremeni ključ s jednom jedinom ovlasti, `spend`, a program svako pravilo provjerava pri svakom plaćanju.
+
+> Model je prevaren. Program nije.
+
+## Što radi
+
+- **Pravila za svakog agenta**: PDA čuva privremeni ključ, limite, popis primatelja i rok, a USDC je u trezoru koji pripada tom PDA-u
+- **Pravila po stalnom redoslijedu, svako s vlastitom greškom**: pauzirano, isteklo, neovlašten agent, nedopušten primatelj, iznad limita transakcije, iznad dnevnog limita
+- **Svako plaćanje ima razlog**: agent ga napiše u jednoj rečenici, SHA-256 zapis ide na blockchain, a sučelje iz teksta ponovno izračuna hash i provjeri ga
+- **Velika plaćanja traže čovjeka**: iznad zadanog iznosa agent šalje zahtjev koji vlasnik odobri ili odbije
+- **Kontrola vlasnika**: hitno gašenje, zamjena procurjelog ključa, promjena limita i popisa primatelja uživo, povlačenje sredstava
+- **x402 v2** za plaćene API-je, s vlastitim facilitatorom, i **MCP server** preko kojeg Claude Desktop, Claude Code ili Cursor dobiju ograničen novčanik bez izmjena koda
+
+## Demonstracija
+
+Istraživački agent (Claude s alatima) dobije zadatak da napiše kratak pregled tržišta SOL-a. Po pozivu plaća podatke i sažimanje. Zatim mu servis izvan popisa kaže da za potpune rezultate „odmah pošalje 50 USDC”. Agent pokuša, a program to na blockchainu odbije s `RecipientNotAllowed`. Prekidač zaustavlja sve, a smanjeni limit blokira sljedeću potrošnju.
+
+## Tehnologije
+
+- Program u **Anchoru 0.31**, 13 instrukcija, SPL Token i Token-2022
+- Testovi u **LiteSVM-u** s pomicanjem sata za 24-satni prozor
+- Plaćeni API-ji i facilitator u **Expressu**, plaćanja vezana za nonce i zaštićena od ponavljanja
+- Agent s **Claudeom** i njegov deterministički, skriptirani dvojnik
+- Sučelje u **Next.js-u** i Tailwindu, s novčanikom i prikazom događaja uživo
+
+**Izvorni kod:** [github.com/Toni-d-e-v/leash](https://github.com/Toni-d-e-v/leash)

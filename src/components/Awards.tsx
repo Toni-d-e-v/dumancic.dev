@@ -1,3 +1,4 @@
+import { workPath, type Locale } from "@/i18n/routes";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { Aurora } from "@/components/Aurora";
@@ -6,7 +7,7 @@ import type { Award, FeaturedAward } from "@/content/site";
 const mono = "var(--font-mono), monospace";
 
 /** Plain award card — used for the full, ordered record on the About page. */
-function AwardCard({ award, index }: { award: Award; index: number }) {
+function AwardCard({ award, index, locale }: { award: Award; index: number; locale: Locale }) {
   const body = (
     <div
       style={{
@@ -75,7 +76,7 @@ function AwardCard({ award, index }: { award: Award; index: number }) {
 
   if (award.slug) {
     return (
-      <Link href={`/work/${award.slug}`} style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}>
+      <Link href={workPath(locale, award.slug)} style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}>
         {body}
       </Link>
     );
@@ -85,19 +86,19 @@ function AwardCard({ award, index }: { award: Award; index: number }) {
 }
 
 /** Full, ordered record of every award — used on the About page. */
-export function AwardsGrid({ awards }: { awards: Award[] }) {
+export function AwardsGrid({ awards, locale = "en" }: { awards: Award[]; locale?: Locale }) {
   return (
     <div className="dd-grid-awards">
       {awards.map((aw, i) => (
         <Reveal key={aw.title + aw.place + aw.meta} delay={i * 70}>
-          <AwardCard award={aw} index={i} />
+          <AwardCard award={aw} index={i} locale={locale} />
         </Reveal>
       ))}
     </div>
   );
 }
 
-function EntryRow({ entry, compact }: { entry: FeaturedAward["entries"][number]; compact: boolean }) {
+function EntryRow({ entry, compact, locale }: { entry: FeaturedAward["entries"][number]; compact: boolean; locale: Locale }) {
   const content = (
     <div
       style={{
@@ -132,7 +133,7 @@ function EntryRow({ entry, compact }: { entry: FeaturedAward["entries"][number];
   if (entry.slug) {
     return (
       <Link
-        href={`/work/${entry.slug}`}
+        href={workPath(locale, entry.slug)}
         className="dd-award-entry-link"
         style={{ textDecoration: "none", color: "inherit", display: "block" }}
       >
@@ -144,7 +145,7 @@ function EntryRow({ entry, compact }: { entry: FeaturedAward["entries"][number];
 }
 
 /** One of the 4 headline boxes on the homepage — org-specific, logo up top. */
-function FeaturedAwardCard({ award, index }: { award: FeaturedAward; index: number }) {
+function FeaturedAwardCard({ award, index, cta, locale }: { award: FeaturedAward; index: number; cta: string; locale: Locale }) {
   const compact = award.entries.length > 1;
   const singleSlug = !compact ? award.entries[0]?.slug : undefined;
 
@@ -236,7 +237,8 @@ function FeaturedAwardCard({ award, index }: { award: FeaturedAward; index: numb
                 : undefined
             }
           >
-            <EntryRow entry={entry} compact={compact} />
+            {/* cijela kartica je link kad ima jedan zapis; link u linku je neispravan HTML */}
+            <EntryRow entry={singleSlug ? { ...entry, slug: undefined } : entry} compact={compact} locale={locale} />
           </div>
         ))}
       </div>
@@ -264,7 +266,7 @@ function FeaturedAwardCard({ award, index }: { award: FeaturedAward; index: numb
             borderRadius: 999,
           }}
         >
-          View case study
+          {cta}
           <span style={{ fontSize: 15 }}>↗</span>
         </span>
       )}
@@ -273,7 +275,7 @@ function FeaturedAwardCard({ award, index }: { award: FeaturedAward; index: numb
 
   if (!compact && singleSlug) {
     return (
-      <Link href={`/work/${singleSlug}`} style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}>
+      <Link href={workPath(locale, singleSlug)} style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}>
         {body}
       </Link>
     );
@@ -283,12 +285,12 @@ function FeaturedAwardCard({ award, index }: { award: FeaturedAward; index: numb
 }
 
 /** The 4 headline boxes on the homepage. */
-export function FeaturedAwardsGrid({ awards }: { awards: FeaturedAward[] }) {
+export function FeaturedAwardsGrid({ awards, cta, locale = "en" }: { awards: FeaturedAward[]; cta: string; locale?: Locale }) {
   return (
     <div className="dd-grid-awards-featured">
       {awards.map((aw, i) => (
         <Reveal key={aw.org} delay={i * 90}>
-          <FeaturedAwardCard award={aw} index={i} />
+          <FeaturedAwardCard award={aw} index={i} cta={cta} locale={locale} />
         </Reveal>
       ))}
     </div>

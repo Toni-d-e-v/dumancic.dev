@@ -1,0 +1,34 @@
+---
+title: "Price Engine – Automatische Preise für einen Edelmetallhändler"
+summary: "Ein Preissystem für einen Edelmetallhändler in Deutschland: Es ruft Kurse für Gold, Silber, Platin und Kupfer ab, führt sie durch eine dreistufige Berechnung und Formeln je Artikel und Kundengruppe und veröffentlicht die Preise im WooCommerce-Shop. Es ersetzt ein anfälliges PHP-System. Kunde und Daten sind unkenntlich gemacht."
+role: "Full-Stack-Entwickler"
+---
+
+## Überblick
+
+Ein Edelmetallhändler ändert seine Preise, sobald sich der Metallkurs ändert. Das alte System las Kurse von einer Website aus, wertete Preisformeln mit PHPs `eval()` aus und schrieb direkt in die Datenbank des Shops. Das ging gut, bis es nicht mehr gut ging.
+
+**Price Engine** ersetzt es durch ein sauberes System: Kurse aus einer API, Formeln, die keinen Code ausführen können, Shop-Anbindung über REST, Rollen und ein Protokoll jeder Änderung.
+
+*Die Screenshots sind unkenntlich gemacht: Kunde, Artikel und Preise sind vertraulich.*
+
+## Was es kann
+
+- **Metallkurse** für Gold, Silber, Platin und Kupfer, nach Zeitplan von metals-api.com abgerufen und als Verlauf gespeichert
+- **Dreistufige Kursberechnung**: Rohkurs, dann ein allgemeiner Aufschlag je Metall, dann Regeln (zum Beispiel +2 %), aus denen der endgültige Kurs pro Gramm entsteht
+- **Preise je Artikel und Kundengruppe** aus konfigurierbaren Formeln: Metallgewicht, Kurs, Fertigungskosten und Auf- oder Abschlag je Gruppe
+- **Veröffentlichung in WooCommerce** über die REST-API, mit Attributen, Maßen, Steuerklasse, Kategorien und Freigabe je Artikel
+- **Stammdaten**: Preisgruppen, Formeln, Artikel mit sieben SKU-Attributen, Artikelgruppen, Hersteller, Lieferanten, Feiertage und Steuerzuordnung, mit Import aus dem Excel-Artikelstamm des Kunden
+- Ansichten für **Ankauf und Verkauf**, Kurs- und Preisverlauf mit Export sowie eine **öffentliche API** für Kurse mit einstellbarem Abruflimit
+- **Drei Rollen** (Administration, Preispflege, Ansicht) und ein Änderungsprotokoll
+
+## Wie es gebaut ist
+
+Formeln wertet **mathjs** aus, nicht `eval()`. Eine Preisformel kann also rechnen, aber niemals Code ausführen. Das Backend ist eine Express-API mit Prisma, `node-cron` steuert Kursabrufe und Preisläufe. Die Verwaltungsoberfläche ist in Next.js gebaut und besitzt einen Testmodus, in dem alles ohne Backend läuft. So sind auch die Screenshots auf dieser Seite entstanden.
+
+## Tech-Stack
+
+- Verwaltungsoberfläche in **Next.js** + **TypeScript**
+- **Express** + **Prisma**, Formeln mit **mathjs**, **node-cron**
+- **WooCommerce REST API**, **metals-api.com**
+- Bereitstellung mit **Docker Compose**

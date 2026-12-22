@@ -1,0 +1,54 @@
+---
+title: "Vereins-CRM – Vereinsverwaltung für deutsche Fußballvereine"
+summary: "Ein CRM für deutsche Fußballvereine von der Oberliga bis zur 3. Liga: Mitglieder, Kader, Sponsoren, Ticketing mit interaktiven Stadionplänen, Finanzen und ein KI-Assistent. Jeder Verein erhält eine eigene Live-Demo auf Basis seiner echten öffentlichen Daten."
+role: "Gründer und Full-Stack-Entwickler"
+---
+
+## Überblick
+
+Semiprofessionelle Fußballvereine in Deutschland führen einen erstaunlich großen Betrieb: einige Tausend Mitglieder, ein Stadion mit mehreren Tribünen und Preiskategorien, Dutzende Sponsoren, Jugendmannschaften ab der U15 und ein überwiegend ehrenamtlicher Vorstand. In den meisten Vereinen steckt all das in Excel-Listen, WhatsApp-Gruppen und einer Handvoll getrennter Werkzeuge.
+
+Vereins-CRM vereint es in einer Plattform. Der Vertriebsweg ist ebenso wichtig wie das Produkt: Statt einer allgemeinen Präsentation erhält jeder Verein **seine eigene Live-Demo** mit Wappen, Vereinsfarben und echten öffentlichen Daten. Dazu gehören der tatsächliche Kader mit Rückennummern, Vorstand und Trainerteam, die Sponsoren, das Stadion mit echter Kapazität und Tribünen, Ticketpreise, Tabelle und Spielplan.
+
+## Live-Demos
+
+- [Blumenthaler SV](https://blumenthaler-sv-crm.vercel.app): Bremen-Liga
+- [SV Rödinghausen](https://sv-roedinghausen-crm.vercel.app): Regionalliga West
+- [Wormatia Worms](https://wormatia-worms-crm.vercel.app): Oberliga Rheinland-Pfalz/Saar
+- [TuS Koblenz](https://tus-koblenz-crm.vercel.app): Oberliga Rheinland-Pfalz/Saar
+- [TSG Balingen](https://tsg-balingen-crm.vercel.app): Oberliga Baden-Württemberg
+- [SV Meppen](https://sv-meppen-crm.vercel.app): Regionalliga Nord
+- [VfB Oldenburg](https://vfb-oldenburg-crm-taupe.vercel.app): Regionalliga Nord
+- [SC Verl](https://sc-verl-mvp.vercel.app): 3. Liga
+
+Alle sind auch über die Produktseite erreichbar: [vereins-crm.vercel.app](https://vereins-crm.vercel.app).
+
+## Meine Rolle
+
+- **Design und Entwicklung des gesamten Produkts**, vom Designsystem („dark industrial editorial“, mit dem Anspruch von Bundesliga-Software) bis zu jedem Modul
+- **Recherche zu jedem Verein** und Aufbereitung der öffentlichen Daten zu einem vollständigen, stimmigen Datensatz für alle Ansichten
+- **Eine Service-Schicht**, dank der beim Wechsel von Testdaten zum echten Express.js-Backend nur die Datenfunktionen angepasst werden, nicht die Komponenten
+- **Ein wiederholbarer Ablauf**: Von der Recherche bis zur veröffentlichten Demo im Vereinsdesign vergehen nur Tage
+- **Die Produktseite**, die das Produkt vorstellt und alle Live-Demos verlinkt
+
+## Wichtigste Funktionen
+
+- **Mitglieder**: Beiträge, Abteilungen, Status und Wachstum von Saison zu Saison
+- **Kader und Sportbüro**: Spielerkarten mit Fotos und Statistiken, Verträge mit Ablaufwarnung, Verletzungen und Leistungsdaten, für alle Mannschaften bis zur Jugend
+- **Sponsoring**: Haupt-, Premium- und Businesspartner mit Vertragswerten, Laufzeiten, Leistungen und Kontakten
+- **Ticketing und Stadion**: ein interaktiver Stadionplan mit den echten Tribünen, Preisen, Ermäßigungen, Dauerkarten und Auslastung je Spiel
+- **VIP und Hospitality, Fanshop, Finanzen**: Einnahmen nach Quelle, Plan gegen Ist und eine Saisonprognose
+- **Organisation**: Plätze, Kabinen, Trainingszeiten, Busse zu Auswärtsspielen und ein gemeinsamer Vereinskalender
+- **Vereinsportal und Marke**: interne Nachrichten, Termine und Social-Media-Planung im Vereinsdesign
+- **Rollen, Änderungsprotokoll und DSGVO-Übersicht** für den Vorstand
+- **KI-Assistent**: Fragen zum Verein in normalem Deutsch und eigenständige Hinweise zu Sponsoring, Ticketing und Mitgliedschaft
+
+## Tech-Stack
+
+- **Next.js + TypeScript** (App Router, clientseitig gerendert)
+- **Tailwind CSS** mit tokenbasiertem Designsystem, an jeden Verein angepasst
+- **Framer Motion** für Animationen und **Recharts** für Diagramme
+- **Service-Schicht** mit simulierten APIs, bereit für ein **Express.js**-REST-Backend
+- **Vercel**: eine eigene Bereitstellung je Verein
+
+**Live:** [vereins-crm.vercel.app](https://vereins-crm.vercel.app)

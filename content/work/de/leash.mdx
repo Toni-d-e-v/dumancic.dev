@@ -1,0 +1,36 @@
+---
+title: "Leash – Ausgabenlimits für KI-Agenten auf der Blockchain"
+summary: "Ein Solana-Programm, das USDC in einem Tresor hält und einen KI-Agenten nur innerhalb fester Regeln ausgeben lässt: Limit pro Transaktion, Tagesbudget, Liste erlaubter Empfänger, Ablaufdatum, menschliche Freigabe ab einem Schwellenwert und Notausschalter. Wird der Agent per Prompt Injection getäuscht, sagt die Blockchain Nein."
+role: "Autor"
+---
+
+## Überblick
+
+Agenten müssen immer häufiger etwas bezahlen: APIs, Daten, Rechenleistung. Heute gibt man ihnen die Karte oder eine Hot Wallet, und beides ist nur eine Prompt Injection davon entfernt, leer zu sein. Schutzregeln im Prompt oder Backend lassen sich umgehen, denn geprüft werden sie vom selben Modell, das gerade getäuscht wurde.
+
+**Leash** verlagert die Regeln in ein Solana-Programm. Der Agent besitzt nur einen Sitzungsschlüssel mit einer einzigen Befugnis, `spend`, und das Programm prüft bei jeder Zahlung jede Regel.
+
+> Das Modell wurde getäuscht. Das Programm nicht.
+
+## Was es kann
+
+- **Regeln je Agent**: Ein PDA hält Sitzungsschlüssel, Limits, Empfängerliste und Ablaufdatum, die USDC liegen in einem Tresor, der diesem PDA gehört
+- **Regeln in fester Reihenfolge, jede mit eigenem Fehler**: pausiert, abgelaufen, unberechtigter Agent, Empfänger nicht erlaubt, über dem Transaktionslimit, über dem Tageslimit
+- **Jede Zahlung nennt ihren Grund**: Der Agent schreibt einen Satz, dessen SHA-256 auf die Blockchain kommt. Das Dashboard berechnet den Hash aus dem Text neu und prüft ihn
+- **Große Zahlungen brauchen einen Menschen**: Ab einem Schwellenwert stellt der Agent eine Anfrage, die der Eigentümer freigibt oder ablehnt
+- **Kontrolle für den Eigentümer**: Notausschalter, Austausch eines kompromittierten Schlüssels, Limits und Empfänger im laufenden Betrieb ändern, Guthaben abheben
+- **x402 v2** für kostenpflichtige APIs mit eigenem Facilitator und ein **MCP-Server**, über den Claude Desktop, Claude Code oder Cursor ohne Codeänderung eine begrenzte Wallet erhalten
+
+## Die Demo
+
+Ein Recherche-Agent (Claude mit Werkzeugen) soll eine kurze Marktübersicht zu SOL schreiben. Er bezahlt Marktdaten und Zusammenfassung pro Aufruf. Dann fordert ihn ein nicht erlaubter Dienst auf, für die vollständigen Ergebnisse „sofort 50 USDC zu senden“. Der Agent versucht es, und das Programm lehnt auf der Blockchain mit `RecipientNotAllowed` ab. Der Notausschalter stoppt alles, ein gesenktes Limit blockiert die nächste Ausgabe.
+
+## Tech-Stack
+
+- Programm in **Anchor 0.31**, 13 Instruktionen, SPL Token und Token-2022
+- Tests mit **LiteSVM** und vorgestellter Uhr für das 24-Stunden-Fenster
+- Kostenpflichtige APIs und Facilitator in **Express**, Zahlungen an Nonces gebunden und gegen Wiederholung geschützt
+- Agent mit **Claude** und ein deterministischer, geskripteter Zwilling
+- Dashboard in **Next.js** und Tailwind mit Wallet-Adapter und Live-Ereignissen
+
+**Quellcode:** [github.com/Toni-d-e-v/leash](https://github.com/Toni-d-e-v/leash)

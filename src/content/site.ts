@@ -28,40 +28,6 @@ export const stats = [
   { num: "2", label: "Startups founded" },
 ];
 
-export type Service = {
-  no: string;
-  title: string;
-  desc: string;
-  stack: string[];
-};
-
-export const services: Service[] = [
-  {
-    no: "01",
-    title: "Web3 & Blockchain",
-    desc: "Smart contracts, DeFi protocols, NFT platforms and dApps built with Solidity, Rust and modern Web3 tooling.",
-    stack: ["Solidity", "Rust", "Solana", "Ethereum"],
-  },
-  {
-    no: "02",
-    title: "Full-Stack Development",
-    desc: "End-to-end web apps with React, Next.js, Node.js and TypeScript — built around clean UX and solid architecture.",
-    stack: ["Next.js", "React", "Node.js", "TypeScript"],
-  },
-  {
-    no: "03",
-    title: "Cloud & DevOps",
-    desc: "Scalable cloud setups, CI/CD pipelines, containerization and infrastructure automation on AWS, Azure and GCP.",
-    stack: ["Docker", "Kubernetes", "AWS", "GitHub Actions"],
-  },
-  {
-    no: "04",
-    title: "Technical Consulting",
-    desc: "Architecture reviews, tech-stack decisions, performance work and honest technical guidance.",
-    stack: ["Architecture", "Audits", "Strategy"],
-  },
-];
-
 export const industries = [
   "Startups",
   "Fintech",
@@ -185,7 +151,7 @@ export const awards: Award[] = [
   {
     place: "Gold Medal",
     title: "ARCA Exhibition of Inventions",
-    meta: "Zagreb 2023 · Restoritam",
+    meta: "Zagreb 2023 · RestoRitam",
   },
   {
     place: "Gold Medal",
@@ -235,7 +201,7 @@ export const quotes = [
     name: "Nedžad Smajić",
     role: "Founder, Crypto.ba",
     initials: "NS",
-    avatar: "/images/nedzad-smajic.jpg",
+    avatar: "/images/nedzad-smajic.webp",
   },
   {
     text: "I was genuinely impressed by Toni and his team. As I said on stage — this is a young, capable group with the potential to build world-class solutions.",
@@ -326,41 +292,17 @@ export const engagements = [
 
 /** Chipovi u kontakt formi — idu u tijelo maila. */
 export const contactOptions = {
-  type: ["Web app", "Web3", "Website", "AI / Integration", "Other"],
+  type: ["Web app", "Mobile app", "Website", "AI / Integration", "Web3", "Other"],
   budget: ["Under €5k", "€5–15k", "€15–40k", "€40k+", "Not sure yet"],
   timeline: ["ASAP", "1–3 months", "3+ months", "Flexible"],
 };
 
-export const footerCols = [
-  {
-    title: "Studio",
-    links: [
-      { t: "Home", h: "/#top" },
-      { t: "Awards", h: "/#awards" },
-      { t: "Services", h: "/#services" },
-      { t: "Work", h: "/work" },
-      { t: "About", h: "/about" },
-      { t: "Process", h: "/#process" },
-    ],
-  },
-  {
-    title: "Work",
-    links: [
-      { t: "CrypTap", h: "/work/cryptap" },
-      { t: "TAPP", h: "/work/tapp" },
-      { t: "LetsGo Fitness", h: "/work/letsgoapp" },
-      { t: "SolarSurge", h: "/work/solarsurge" },
-    ],
-  },
-  {
-    title: "Connect",
-    links: [
-      { t: "GitHub", h: social.github },
-      { t: "LinkedIn", h: social.linkedin },
-      { t: "X", h: social.x },
-      { t: "Email", h: social.email },
-    ],
-  },
+/** Projekti u footeru. */
+export const footerWork = [
+  { t: "CrypTap", slug: "cryptap" },
+  { t: "TAPP", slug: "tapp" },
+  { t: "LetsGo Fitness", slug: "letsgoapp" },
+  { t: "RENTL", slug: "rentl" },
 ];
 
 export const about = {

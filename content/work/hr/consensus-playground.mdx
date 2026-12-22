@@ -1,0 +1,31 @@
+---
+title: "Consensus Playground – Osciloskop za blockchain konsenzus"
+summary: "Interaktivni laboratorij u pregledniku koji pokazuje kako se blockchaini dogovaraju o redoslijedu. Dodajete kašnjenje, dijelite mrežu, puštate napadače i uživo pratite redoslijed, forkove i konačnost. Svako pokretanje je deterministička simulacija koju možete podijeliti linkom i točno ponoviti."
+role: "Autor"
+---
+
+## Pregled
+
+Konsenzus se obično objašnjava dijagramima na kojima ništa nikad ne pođe po zlu. **Consensus Playground** radi suprotno: dobijete kontrole i kvarite stvari. Dodajte kašnjenje, gubite poruke, podijelite mrežu, uključite napadača i gledajte što će svaki algoritam učiniti.
+
+Nema backenda. Svaki „čvor” simulira se u vašem pregledniku, i to deterministički: isti seed svaki put ispriča istu priču.
+
+## Što radi
+
+- **Prvi eksponat, vrijeme i redoslijed** (dostupan): zašto među računalima ne postoji „istovremeno”. Snimke po satu naspram snimki po kvorumu, satovi koji odstupaju na svakom čvoru i napad **Forge the past**, u kojem čvor antedatira transakcije u već zatvorene snimke
+- **Kontrole kaosa**: kašnjenje, jitter, gubitak poruka, podjele mreže, udio napadača, odstupanje sata, duljina snimke, seed i brzina, a sve se mijenja dok simulacija radi
+- **Tijek događaja** koji običnim jezikom prepričava što se upravo dogodilo i popis onoga što simulacija pojednostavljuje
+- **Ponavljanje koje se može podijeliti**: adresa sadrži seed i svaku naredbu, pa link vraća potpuno isto izvođenje
+- Slijede: ratovi forkova (proof of work), krugovi BFT glasanja, DAG snimke i Solanin sat
+
+## Kako je izrađeno
+
+Jedan simulacijski engine bez frameworka: bez Reacta, bez DOM-a, bez stvarnog sata i bez `Math.random`. Svaki eksponat je konfiguracija tog enginea s vlastitim izgledom. Lint pravila čuvaju čistoću enginea, a poseban test provjerava podudaraju li se ponavljanja. Nasumičnost dolazi iz generatora mulberry32 sa zadanim seedom, a petlja otkucaja ponavlja naredbe.
+
+## Tehnologije
+
+- **React 18** + **TypeScript** (strict) + **Vite** + **Tailwind**
+- **Vitest**, vlastita ESLint pravila čistoće i test determinizma
+- Statička objava na **GitHub Pages** kroz CI
+
+**Uživo:** [toni-d-e-v.github.io/consensus-playground](https://toni-d-e-v.github.io/consensus-playground/)

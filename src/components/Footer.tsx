@@ -1,7 +1,36 @@
 import Link from "next/link";
-import { footerCols } from "@/content/site";
+import { contactEmail, footerWork, social } from "@/content/site";
+import { getServices } from "@/content/services";
+import { ui } from "@/content/ui";
+import { routes, workPath, type Locale } from "@/i18n/routes";
 
-export function Footer() {
+export function Footer({ locale = "en" }: { locale?: Locale }) {
+  const t = ui[locale];
+  const cols = [
+    {
+      title: t.footer.studio,
+      links: [
+        { t: t.nav.home, h: routes.home[locale] },
+        { t: t.nav.about, h: routes.about[locale] },
+        { t: t.nav.local, h: routes.local[locale] },
+        { t: t.nav.contact, h: routes.contact[locale] },
+      ],
+    },
+    {
+      title: t.footer.services,
+      links: getServices(locale).map((s) => ({ t: s.name, h: routes[s.key][locale] })),
+    },
+    { title: t.footer.work, links: [...footerWork.map((w) => ({ t: w.t, h: workPath(locale, w.slug) })), { t: t.footer.allWork, h: workPath(locale) }] },
+    {
+      title: t.footer.connect,
+      links: [
+        { t: contactEmail, h: social.email },
+        { t: "GitHub", h: social.github },
+        { t: "LinkedIn", h: social.linkedin },
+        { t: "X", h: social.x },
+      ],
+    },
+  ];
   return (
     <footer style={{ padding: "0 24px 32px" }}>
       <div style={{ maxWidth: 1320, margin: "0 auto" }}>
@@ -30,11 +59,10 @@ export function Footer() {
               lineHeight: 1.25,
             }}
           >
-            Building Web3 &amp; full-stack products from Mostar, for teams
-            everywhere.
+            {t.footer.line}
           </div>
           <Link
-            href="/#contact"
+            href={routes.contact[locale]}
             className="dd-btn-accent"
             style={{
               flex: "none",
@@ -50,7 +78,7 @@ export function Footer() {
                 "inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 20px -10px rgba(232,80,46,0.8)",
             }}
           >
-            Schedule a call
+            {t.footer.cta}
           </Link>
         </div>
 
@@ -58,7 +86,7 @@ export function Footer() {
           className="dd-grid-footer"
           style={{ padding: "48px 4px 40px" }}
         >
-          {footerCols.map((col) => (
+          {cols.map((col) => (
             <div key={col.title}>
               <div
                 style={{
@@ -66,7 +94,7 @@ export function Footer() {
                   fontSize: 12,
                   letterSpacing: "1.5px",
                   textTransform: "uppercase",
-                  color: "#A7A299",
+                  color: "#6E6A64",
                   marginBottom: 18,
                 }}
               >
@@ -108,19 +136,19 @@ export function Footer() {
             style={{
               fontFamily: "var(--font-mono), monospace",
               fontSize: 13,
-              color: "#A7A299",
+              color: "#6E6A64",
             }}
           >
-            © 2026 /Toni Dumančić · Mostar
+            © 2026 Toni Dumančić · {t.footer.place}
           </span>
           <span
             style={{
               fontFamily: "var(--font-mono), monospace",
               fontSize: 13,
-              color: "#A7A299",
+              color: "#6E6A64",
             }}
           >
-            Designed &amp; built in-house
+            {t.footer.built}
           </span>
         </div>
 

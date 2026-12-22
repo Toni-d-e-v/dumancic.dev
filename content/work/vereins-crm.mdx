@@ -1,0 +1,69 @@
+---
+title: "Vereins-CRM – Club Management Platform for German Football Clubs"
+publishedAt: "2026-10-20"
+summary: "A CRM for German football clubs from Oberliga to 3. Liga: members, squad, sponsors, ticketing with interactive stadium maps, finances and an AI assistant. Every club gets its own live demo built on its real public data. Seven are live, from SC Verl to SV Rödinghausen."
+tag: "SaaS"
+images:
+  - "/images/projects/vereins-crm/cover.png"
+  - "/images/projects/vereins-crm/squad.webp"
+  - "/images/projects/vereins-crm/ticketing.webp"
+  - "/images/projects/vereins-crm/ai.webp"
+team:
+  - name: "Toni Dumancic"
+    role: "Founder & Full-Stack Developer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://linkedin.com/in/tonidumancic"
+link: "https://vereins-crm.vercel.app"
+industries: ["Sports & fitness"]
+---
+
+## Overview
+
+Semi-professional football clubs in Germany run surprisingly large operations: a few thousand members, a stadium with several stands and price tiers, dozens of sponsors, youth teams from U15 upwards, and a board that is mostly volunteers. In most clubs, all of this lives in Excel sheets, WhatsApp groups and a handful of disconnected tools.
+
+Vereins-CRM brings it into one platform. The sales approach is just as important as the product: instead of a generic slide deck, every club gets **its own live demo**, with its crest, its colours and its real public data. That means the actual squad with shirt numbers, the board and coaching staff, the sponsors, the stadium with its real capacity and stands, the ticket prices, the league table and the fixtures.
+
+## Live demos
+
+- [Blumenthaler SV](https://blumenthaler-sv-crm.vercel.app): Bremen-Liga
+- [SV Rödinghausen](https://sv-roedinghausen-crm.vercel.app): Regionalliga West
+- [Wormatia Worms](https://wormatia-worms-crm.vercel.app): Oberliga Rheinland-Pfalz/Saar
+- [TuS Koblenz](https://tus-koblenz-crm.vercel.app): Oberliga Rheinland-Pfalz/Saar
+- [TSG Balingen](https://tsg-balingen-crm.vercel.app): Oberliga Baden-Württemberg
+- [SV Meppen](https://sv-meppen-crm.vercel.app): Regionalliga Nord
+- [VfB Oldenburg](https://vfb-oldenburg-crm-taupe.vercel.app): Regionalliga Nord
+- [SC Verl](https://sc-verl-mvp.vercel.app): 3. Liga
+
+All of them are linked from the product landing page at [vereins-crm.vercel.app](https://vereins-crm.vercel.app).
+
+## My Role
+
+- **Designed and built the full product**, from the design system ("dark industrial editorial", built to feel like Bundesliga-grade software) to every module
+- **Researched each club** and turned its public information into a complete, consistent dataset across all screens
+- **Architected a service layer** so that moving from mock data to the real Express.js backend only touches the data functions, with no component changes
+- **Built a repeatable pipeline**: a new club demo goes from research to a deployed, club-branded instance in days
+- **Built the landing page** that presents the product and links every live demo
+
+## Key Features
+
+- **Members**: fees, departments, status and season-over-season growth
+- **Squad & sporting office**: player cards with photos and stats, contracts with expiry warnings, injuries and performance data, all teams down to the youth sides
+- **Sponsoring**: main, premium and business partners with contract values, terms, deliverables and contacts
+- **Ticketing & stadium**: an interactive stadium map that mirrors the club's real stands, with prices, concessions, season tickets and occupancy per match
+- **VIP & hospitality, fan shop, finances**: revenue by stream, budget against actuals and a season forecast
+- **Organisation**: pitches, dressing rooms, training slots, away-day buses and a shared club calendar
+- **Club portal & branding**: internal news, events and social media planning in club design
+- **Roles, audit log and GDPR overview** for the board
+- **AI assistant**: ask questions about the club in plain German and get proactive insights on sponsoring, ticketing and membership
+
+## Tech Stack
+
+- **Next.js + TypeScript** (App Router, client-rendered)
+- **Tailwind CSS** with a token-based design system, themed per club
+- **Framer Motion** for motion and **Recharts** for data visualisation
+- **Service layer** with promise-based mock APIs, ready to be swapped for an **Express.js** REST backend
+- **Vercel**: one deployment per club
+
+---
+
+**Live:** [vereins-crm.vercel.app](https://vereins-crm.vercel.app)

@@ -48,6 +48,7 @@ export async function POST(req: Request) {
 
   const name = String(body.name ?? "").trim().slice(0, 120);
   const email = String(body.email ?? "").trim().slice(0, 200);
+  const company = String(body.company ?? "").trim().slice(0, 160);
   const details = String(body.details ?? "").trim().slice(0, 5000);
   const types = Array.isArray(body.type) ? body.type.filter((t) => contactOptions.type.includes(t)) : [];
   const budget = pickFrom(contactOptions.budget, body.budget);
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
   const rows: [string, string][] = [
     ["Name", name],
     ["Email", email],
+    ["Company", company],
     ["Project", types.join(", ")],
     ["Budget", budget],
     ["Timeline", timeline],

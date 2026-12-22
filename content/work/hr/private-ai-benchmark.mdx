@@ -1,0 +1,41 @@
+---
+title: "Test privatnog AI servera – Može li GPU od 214 € mjesečno pokretati asistenta tvrtke?"
+summary: "Otvorena studija: osam LLM-ova otvorenih težina kao agenti s alatima nad podacima tvrtke, na jednoj kartici RTX PRO 4000 Blackwell od 24 GB. Qwen3.5 s 4B i 9B parametara prolazi 85,7 % teških testova, bolji dizajn alata donosi 10 do 12 bodova, veći modeli ne pomažu, a jedan GPU podnosi 6 zadataka u sekundi, dok tvrtki od 150 ljudi treba 0,65."
+role: "Autor"
+metrics:
+  - "85,7 % prolaznosti na teškom testu"
+  - "+10–12 bodova boljim dizajnom alata"
+  - "0 neovlaštenih zapisa"
+---
+
+## Pregled
+
+Tvrtke žele AI asistenta koji odgovara na pitanja o njihovim kupcima, računima, zalihama i narudžbama, a da te podatke ne šalje modelu u oblaku. Uobičajen odgovor je server s GPU-om od 96 GB. Ovdje je pitanje drukčije: **je li jedan unajmljeni GPU od 214 € mjesečno dovoljan za 150 zaposlenika?**
+
+Da bih odgovorio, izmjerio sam osam modela otvorenih težina kao agente s alatima na jednoj kartici **NVIDIA RTX PRO 4000 Blackwell** od 24 GB: točnost, opterećenje, kašnjenje i trošak.
+
+## Rezultati
+
+- **Najbolji modeli**, teški test s poboljšanim alatima: **Qwen3.5-9B i Qwen3.5-4B s 85,7 %**, Ministral-3-14B s 81,8 %
+- **Isti model, bolji dizajn alata**: **+10 do 12 bodova**
+- **Veći modeli** (14B, 30B MoE): nisu bolji
+- **Propusnost jednog GPU-a**: 6 zadataka agenta u sekundi, a za 150 zaposlenika treba 0,65
+- **Neovlašteni zapisi**: **0** u svim pokretanjima
+- **Trošak u prvoj godini**: 2.777 €, naspram 12.987 € za server s GPU-om od 96 GB
+
+Najvažniji nalaz za svakoga tko ovo gradi: **dizajn alata utjecao je na točnost više nego veličina modela**. Isti modeli bili su 10 do 12 bodova bolji kad su alati koje pozivaju redizajnirani, a modeli od 14B i 30B nisu nadmašili one od 4B i 9B.
+
+## Kako je mjereno
+
+- Deterministički, izmišljeni poslovni sustav s **11 alata u stilu MCP-a** i zaštitom od pisanja, pa stvarni podaci nisu korišteni
+- **134 standardna i 77 teških testova**, s očekivanim vrijednostima izračunatima iz podataka
+- Test opterećenja sa streamingom za 1 do 100 istovremenih korisnika sa zajedničkim početkom prompta, test točnosti agenta i simulacija cijelog radnog dana
+- Modeli pokrenuti kroz **vLLM**, dostupni samo lokalno iza SSH tunela. Sirovi podaci za svaki zahtjev i svi grafikoni nalaze se u repozitoriju
+
+## Tehnologije
+
+- **vLLM** na RTX PRO 4000 Blackwell (24 GB)
+- Testovi, obrada i model troškova u **Pythonu**
+- Qwen3.5, Qwen3, Ministral i Mistral-NeMo u formatima BF16, FP8, AWQ i W4A16
+
+**Studija i podaci:** [github.com/Toni-d-e-v/private-ai-server-benchmark](https://github.com/Toni-d-e-v/private-ai-server-benchmark) · MIT

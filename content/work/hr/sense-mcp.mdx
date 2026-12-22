@@ -1,0 +1,39 @@
+---
+title: "SenseMCP – Kretanje kroz prostor umjesto RAG-a za AI agente"
+summary: "MCP server otvorenog koda koji uobičajeno dohvaćanje najsličnijih rezultata zamjenjuje upitima u obliku stošca kroz prostor embeddinga. Agent skenira, gleda, kreće se, pronalazi putove i križa smjerove, a između koraka pamti gdje je. Na sintetičkom testu pri traženju veza nalazi 20 puta više poveznica nego RAG."
+role: "Autor"
+metrics:
+  - "P@5 0,331 naspram 0,269 za RAG s rerankingom"
+  - "+76 % istraženih poddomena"
+---
+
+## Pregled
+
+Obični RAG nema pamćenje i ima jedan pokušaj: pretvori upit u embedding, dohvati najsličnije dokumente i gotovo. To je dovoljno za jednostavna pitanja, ali zakaže kad treba više koraka, kad su teme povezane bez zajedničkih riječi i kad sljedeće pitanje treba krenuti odande gdje je prošli odgovor stao.
+
+**SenseMCP** agentu daje vidno polje. Svaka stavka je točka u prostoru embeddinga, a upit je stožac: ishodište, smjer, kut i dubina. Uski stošci su precizni, široki istražuju.
+
+## Što radi
+
+- **14 MCP alata**: `look`, `scan`, `focus`, `move`, `path`, `intersect`, `zoom`, `suggest`, `remember`, `history`, `ingest`, `status` i drugi
+- **Petlja kretanja** umjesto jednog upita: pronađi skupine, pogledaj u nekom smjeru, pomakni se prema nečemu zanimljivom, pogledaj ponovno, nađi međukorake između dva pojma, križaj više smjerova
+- **Prostorno pamćenje**: položaj, povijest i istražena područja ostaju između poziva, pa se svako sljedeće pitanje nadovezuje na prethodno
+- **Prilagodljivo bodovanje**: usklađenost, blizina i važnost same se odmjere prema raspodjeli podataka, pa upiti iz položaja i iz ishodišta rade bez podešavanja
+- **Reranking** za raznolikost (MMR) ili novost, k-means grupiranje za pregled i savjetnik koji preporučuje sljedeći alat
+
+## Rezultati
+
+- **SenseMCP**: P@5 **0,331**, P@10 **0,269**, **1,3** poveznice, **13,6** poddomena
+- RAG s rerankingom, najbolja usporedba: P@5 0,269, P@10 0,227, 0,5 poveznica, 6,2 poddomene
+- Osnovni RAG: P@5 0,258, P@10 0,206, 0,3 poveznice, 6,4 poddomene
+
+Na sintetičkom testu (1.048 stavki, pet domena s poznatim vezama) pitanja koja traže veze pronađu 2,0 poveznice naspram 0,1 kod RAG-a, a istraživanje pokrije 76 % više poddomena. Jednostavna pitanja ostaju na istoj razini. Drugi test radi na stvarnim odlomcima Wikipedije s embeddingima od 384 dimenzije.
+
+## Tehnologije
+
+- **TypeScript**, **Model Context Protocol** preko stdio
+- Engine za stošce, reranker, k-means grupiranje i savjetnik za strategiju
+- Vektorska pohrana u memoriji ili **HNSW** (hnswlib-node)
+- Usporedba s osnovnim, rerankanim i iterativnim RAG-om
+
+**Izvorni kod:** [github.com/Toni-d-e-v/sense-mcp](https://github.com/Toni-d-e-v/sense-mcp)

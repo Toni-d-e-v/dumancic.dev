@@ -471,7 +471,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
             background:
               "linear-gradient(180deg, #232120 0%, #17100e 60%, #0e0a09 100%)",
             borderRadius: 32,
-            padding: "clamp(28px,5vw,72px)",
+            padding: "var(--panel-pad)",
             color: "#F2F1EE",
             position: "relative",
             overflow: "hidden",
@@ -558,7 +558,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
                   background: "#fff",
                   border: "1px solid rgba(14,14,14,0.07)",
                   borderRadius: 24,
-                  padding: 20,
+                  padding: "var(--card-pad)",
                   boxShadow: "0 8px 24px -12px rgba(14,14,14,0.14)",
                 }}
               >
@@ -599,7 +599,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
                     {workShotLabels[proj.slug] ?? proj.metadata.title}
                   </span>
                 </div>
-                <div style={{ padding: "14px 20px 14px 0" }}>
+                <div className="dd-proj-body">
                   <div style={{ display: "flex", gap: 8, marginBottom: 18, flexWrap: "wrap" }}>
                     {(workTags[proj.slug] ?? []).map((t) => (
                       <span
@@ -632,6 +632,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
                     {proj.metadata.title}
                   </h3>
                   <p
+                    className="dd-proj-text"
                     style={{
                       color: "#605C56",
                       fontSize: 16,
@@ -744,7 +745,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
                 background: "#fff",
                 border: "1px solid rgba(14,14,14,0.07)",
                 borderRadius: 22,
-                padding: 30,
+                padding: "var(--quote-pad)",
                 display: "flex",
                 flexDirection: "column",
                 gap: 20,
@@ -846,7 +847,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
         <div
           style={{
             borderRadius: 32,
-            padding: "clamp(24px,4vw,56px)",
+            padding: "var(--contact-pad)",
             position: "relative",
             overflow: "hidden",
             backgroundColor: "#BE3219",
@@ -862,7 +863,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
             </Reveal>
 
             <Reveal delay={80}>
-            <div style={{ color: "#fff" }}>
+            <div className="dd-contact-text" style={{ color: "#fff" }}>
               <div style={{ marginBottom: 18 }}>
                 <div
                   style={{
@@ -987,7 +988,7 @@ function ChipCard({ title, items }: { title: string; items: string[] }) {
       style={{
         background: "#fff",
         borderRadius: 18,
-        padding: 24,
+        padding: "var(--card-pad-lg)",
         boxShadow: "0 10px 26px -12px rgba(0,0,0,0.4)",
       }}
     >

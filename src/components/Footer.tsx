@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { contactEmail, footerWork, social } from "@/content/site";
 import { getServices } from "@/content/services";
+import { FooterCol } from "@/components/FooterCol";
 import { ui } from "@/content/ui";
 import { routes, workPath, type Locale } from "@/i18n/routes";
 
@@ -32,7 +33,7 @@ export function Footer({ locale = "en" }: { locale?: Locale }) {
     },
   ];
   return (
-    <footer style={{ padding: "0 24px 32px" }}>
+    <footer style={{ padding: "0 var(--footer-x) 32px" }}>
       <div style={{ maxWidth: 1320, margin: "0 auto" }}>
         <div
           style={{
@@ -84,40 +85,9 @@ export function Footer({ locale = "en" }: { locale?: Locale }) {
 
         <div
           className="dd-grid-footer"
-          style={{ padding: "48px 4px 40px" }}
         >
           {cols.map((col) => (
-            <div key={col.title}>
-              <div
-                style={{
-                  fontFamily: "var(--font-mono), monospace",
-                  fontSize: 12,
-                  letterSpacing: "1.5px",
-                  textTransform: "uppercase",
-                  color: "#6E6A64",
-                  marginBottom: 18,
-                }}
-              >
-                {col.title}
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {col.links.map((lnk) => (
-                  <Link
-                    key={lnk.t + lnk.h}
-                    href={lnk.h}
-                    className="dd-link-hover"
-                    style={{
-                      color: "#3A3833",
-                      textDecoration: "none",
-                      fontSize: 15,
-                      fontWeight: 500,
-                    }}
-                  >
-                    {lnk.t}
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <FooterCol key={col.title} title={col.title} links={col.links} />
           ))}
         </div>
 

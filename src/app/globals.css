@@ -436,7 +436,10 @@ video {
 .dd-acc-inner {
   overflow: hidden;
   min-height: 0;
+  transition: padding-bottom 0.32s ease;
 }
+/* bez ovoga donji padding drži zatvoreni panel otvorenim za jedan red teksta */
+.dd-acc-panel:not(.open) > .dd-acc-inner { padding-bottom: 0; }
 /* + glyph rotates to × on open */
 .dd-acc-ind {
   display: inline-flex;
@@ -1446,7 +1449,7 @@ video {
   position: relative;
   overflow: hidden;
   border-radius: 32px;
-  padding: clamp(28px, 5vw, 72px);
+  padding: var(--panel-pad);
   color: #f2f1ee;
   background: linear-gradient(180deg, #232120 0%, #17100e 60%, #0e0a09 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 1px rgba(0, 0, 0, 0.6),
@@ -1950,3 +1953,67 @@ video {
 
 /* plutajući gumb je stalno tu: dno stranice ostavlja mjesta da ne prekrije footer */
 footer { margin-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+/* ============ footer: stupci ============ */
+.dd-grid-footer { padding: 48px 4px 40px; }
+.ft-title, .ft-toggle { font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #6e6a64; }
+.ft-title { margin-bottom: 18px; }
+.ft-toggle { display: none; }
+.ft-links { display: flex; flex-direction: column; gap: 12px; }
+.ft-links a { color: #3a3833; text-decoration: none; font-size: 15px; font-weight: 500; }
+
+/* ============ mobitel: uži rub stranice, više mjesta za tekst ============ */
+:root {
+  --footer-x: 24px;
+  --panel-pad: clamp(28px, 5vw, 72px);
+  --contact-pad: clamp(24px, 4vw, 56px);
+  --card-pad: 20px;
+  --card-pad-lg: 24px;
+  --quote-pad: 30px;
+}
+.dd-proj-body { padding: 14px 20px 14px 0; }
+@media (max-width: 599px) {
+  :root {
+    --pad-x: 12px;
+    --footer-x: 12px;
+    --section-gap: 44px;
+    --panel-pad: 26px 18px;
+    --contact-pad: 8px;
+    --card-pad: 12px;
+    --card-pad-lg: 18px;
+    --quote-pad: 22px 20px;
+  }
+  .dd-svc-panel { padding: 0 4px 22px; }
+  .dd-proj-body { padding: 16px 6px 8px; }
+  .dd-proj-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+
+  /* proces: uža crta s brojevima, širi tekst */
+  .pr-steps { --node: 34px; }
+  .pr-step { gap: 10px; }
+  .pr-node { font-size: 12px; }
+  .pr-card { padding: 12px 16px 16px; }
+  .pr-engage-card { padding: 20px 18px 18px; }
+
+  /* kontakt: tanak okvir oko forme */
+  .cf-card { padding: 20px 16px; }
+  .dd-contact-text { padding: 0 12px 14px; }
+
+  .wk-groups { gap: 56px; }
+  .pj-end { padding: 24px 18px; }
+
+  /* footer: grupe se otvaraju dodirom */
+  .dd-grid-footer { grid-template-columns: 1fr; gap: 0; padding: 20px 4px 24px; }
+  .ft-col { border-bottom: 1px solid rgba(14, 14, 14, 0.1); }
+  .ft-col:last-child { border-bottom: 0; }
+  .ft-title { display: none; }
+  .ft-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 50px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .ft-toggle .dd-acc-ind { font-size: 22px; }
+  .ft-links { display: none; gap: 0; padding-bottom: 10px; }
+  .ft-links.open { display: flex; }
+  .ft-links a { padding: 10px 0; }
+}
+/* bez JavaScripta grupe ostaju otvorene */
+@media (max-width: 599px) and (scripting: none) {
+  .ft-links { display: flex; }
+  .ft-toggle .dd-acc-ind { display: none; }
+}
